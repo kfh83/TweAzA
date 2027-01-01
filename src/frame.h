@@ -61,7 +61,10 @@ class CFrame : public CImpWndProc
 {
 public:
     CFrame();
-    BOOL Create(int nCmdShow);
+
+    // fBackground is for only the icon in the notification area.  If the user doesn't have
+    // that one, there is a window anyway.
+    BOOL Create(int nCmdShow, BOOL fBackground);
 
     // Imports a modpack, as soon as nobody is busy with something else
     void OpenFile(LPCTSTR pszPath);
@@ -121,6 +124,7 @@ protected:
     void _ApplyViewOptions();
     void _ToggleViewOption(LPCTSTR pszName);
     void _UpdateIcons();
+    void _ShowFirst(int nCmdShow);
     int _LoadPlacement(int nCmdShow);
     void _SavePlacement();
     void _ShowFrame();
@@ -198,6 +202,9 @@ protected:
     BOOL            _fMenuActive;
     TCHAR           _szHelp[128];           // for a menu, in the status bar
 
+    BOOL            _fShown;                // the window has been visible
+    int             _nFirstShow;            // how to show it the first time, before that
+    BOOL            _fQuiet;                // nobody has asked for the updates
     LPTSTR          _pszOpenFile;           // from OpenFile, NULL if there is none
     HWND            _hwndFocus;             // to restore on activation
     BOOL            _fWatching;             // FM_MODSCHANGED is going to come

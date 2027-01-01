@@ -1,5 +1,4 @@
 #include "precomp.h"
-#include <sddl.h>       // for ConvertSidToStringSid
 #include "windhawk.h"
 #include "advanced.h"
 #include "file.h"
@@ -7,6 +6,7 @@
 #include "modset.h"
 #include "modsrc.h"
 #include "profile.h"
+#include "util.h"
 
 ////////////////////////////////////////////////////////////////////////////
 //
@@ -245,25 +245,11 @@ static DWORD _ReadNumber(HKEY hkey, LPCTSTR pszValue)
 
 static void _FindUserKey()
 {
+    TCHAR szSid[CCH_MAXSID];
     s_szUserKey[0] = TEXT('\0');
-
-    HANDLE hToken;
-    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken))
+    if (Util_GetUserSid(szSid, ARRAYSIZE(szSid)))
     {
-        union
-        {
-            TOKEN_USER  tu;
-            BYTE        rgb[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE];
-        } user;
-        DWORD cb;
-        LPTSTR pszSid;
-        if (GetTokenInformation(hToken, TokenUser, &user, sizeof(user), &cb) &&
-            ConvertSidToStringSid(user.tu.User.Sid, &pszSid))
-        {
-            wnsprintf(s_szUserKey, ARRAYSIZE(s_szUserKey), TEXT("Users\\%s"), pszSid);
-            LocalFree(pszSid);
-        }
-        CloseHandle(hToken);
+        wnsprintf(s_szUserKey, ARRAYSIZE(s_szUserKey), TEXT("Users\\%s"), szSid);
     }
 }
 

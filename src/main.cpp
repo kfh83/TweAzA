@@ -8,6 +8,7 @@
 #include "modsrc.h"
 #include "queue.h"
 #include "resource.h"
+#include "startup.h"
 #include "util.h"
 #include "windhawk.h"
 
@@ -28,10 +29,12 @@ static const TCHAR c_szMutex[] = TEXT("Local\\TweAzA");
 #define WAIT_SEND           10000
 
 // What somebody has double-clicked, if that is how we were started.  FALSE if there is
-// nothing, and for anything that looks like an option.
-static BOOL _GetFileToOpen(LPTSTR pszPath, int cchPath)
+// nothing, and for anything that looks like an option.  *pfBackground is TRUE if Windows has
+// started us.
+static BOOL _GetFileToOpen(LPTSTR pszPath, int cchPath, BOOL *pfBackground)
 {
     BOOL fRet = FALSE;
+    *pfBackground = FALSE;
     int cArgs;
     LPWSTR *ppwzArgs = CommandLineToArgvW(GetCommandLineW(), &cArgs);
     if (ppwzArgs)
@@ -42,6 +45,10 @@ static BOOL _GetFileToOpen(LPTSTR pszPath, int cchPath)
             DWORD cch = GetFullPathName(ppwzArgs[1], cchPath, pszPath, NULL);
             fRet = (cch > 0 && cch < (DWORD)cchPath);
         }
+        else if (cArgs > 1)
+        {
+            *pfBackground = (StrCmpI(ppwzArgs[1], SZ_STARTUPARGUMENT) == 0);
+        }
         LocalFree(ppwzArgs);
     }
     return fRet;
@@ -51,8 +58,8 @@ static BOOL _GetFileToOpen(LPTSTR pszPath, int cchPath)
 //
 // returns:
 //      TRUE if there is another instance already, it has the focus now.  It also opens
-//      pszFile, which can be NULL.
-static BOOL _SwitchToFirstInstance(LPCTSTR pszFile)
+//      pszFile, which can be NULL.  With fBackground nobody wants to see it.
+static BOOL _SwitchToFirstInstance(LPCTSTR pszFile, BOOL fBackground)
 {
     // n.b. nobody closes this, it has to stay around until we exit.  Access is
     // denied if the other one is running as an administrator and we are not.
@@ -60,6 +67,10 @@ static BOOL _SwitchToFirstInstance(LPCTSTR pszFile)
                                               GetLastError() != ERROR_ACCESS_DENIED)
     {
         return FALSE;
+    }
+    if (fBackground)
+    {
+        return TRUE;
     }
 
     // It may not have a window yet, or not anymore
@@ -71,8 +82,13 @@ static BOOL _SwitchToFirstInstance(LPCTSTR pszFile)
     }
     if (hwndFrame)
     {
-        // It is hidden if the user has closed it, see CTrayIcon
-        ShowWindow(hwndFrame, IsIconic(hwndFrame) ? SW_RESTORE : SW_SHOW);
+        // It is hidden if the user has closed it, see CTrayIcon.  It knows best how to come
+        // back, but it doesn't get the message if it is an administrator and we are not.
+        SendMessageTimeout(hwndFrame, WM_COMMAND, IDM_TRAY_OPEN, 0, SMTO_ABORTIFHUNG, WAIT_SEND, NULL);
+        if (!IsWindowVisible(hwndFrame) || IsIconic(hwndFrame))
+        {
+            ShowWindow(hwndFrame, IsIconic(hwndFrame) ? SW_RESTORE : SW_SHOW);
+        }
 
         // There may be a dialog in front of it
         SetForegroundWindow(GetLastActivePopup(hwndFrame));
@@ -118,8 +134,9 @@ int WINAPI _tWinMain(_In_ HINSTANCE hinst, _In_opt_ HINSTANCE hinstPrev,
     UNREFERENCED_PARAMETER(pszCmdLine);
 
     TCHAR szFile[MAX_PATH];
-    BOOL fFile = _GetFileToOpen(szFile, ARRAYSIZE(szFile));
-    if (_SwitchToFirstInstance(fFile ? szFile : NULL))
+    BOOL fBackground;
+    BOOL fFile = _GetFileToOpen(szFile, ARRAYSIZE(szFile), &fBackground);
+    if (_SwitchToFirstInstance(fFile ? szFile : NULL, fBackground))
     {
         return 0;
     }
@@ -140,7 +157,7 @@ int WINAPI _tWinMain(_In_ HINSTANCE hinst, _In_opt_ HINSTANCE hinstPrev,
         Windhawk_LoadMods();
 
         CFrame frame;
-        if (frame.Create(nCmdShow))
+        if (frame.Create(nCmdShow, fBackground))
         {
             if (fFile)
             {

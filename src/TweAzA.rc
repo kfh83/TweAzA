@@ -660,13 +660,15 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,108,238,10
     LTEXT           "The program will continue to run when you close the window. Double-click the icon to open it again, or right-click it to exit.",
                     IDC_STATIC,18,120,227,16
+    CONTROL         "&Start this program when Windows starts",IDC_OPT_STARTUP,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,142,238,10
     CONTROL         "Show &alerts for mod updates and finished installations",IDC_OPT_ALERTS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,143,238,10
-    LTEXT           "&Editor for mods:",IDC_STATIC,7,165,60,8
-    EDITTEXT        IDC_OPT_EDITOR,70,163,121,14,ES_AUTOHSCROLL
-    PUSHBUTTON      "&Browse...",IDC_OPT_BROWSEEDITOR,195,163,50,14
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,157,238,10
+    LTEXT           "&Editor for mods:",IDC_STATIC,7,177,60,8
+    EDITTEXT        IDC_OPT_EDITOR,70,175,121,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&Browse...",IDC_OPT_BROWSEEDITOR,195,175,50,14
     LTEXT           "The program used to create and edit mods. If no program is specified, Notepad will be used.",
-                    IDC_STATIC,18,181,227,16
+                    IDC_STATIC,18,193,227,16
 END
 
 IDD_OPT_LOOK DIALOGEX 0, 0, 252, 218

@@ -78,10 +78,13 @@ Test-That "the skin doesn't come back" (-not (Test-Path "$folder\Skins"))
 Test-That "Windhawk was running all the time" ((Get-CimInstance Win32_Service -Filter "Name='Windhawk'").ProcessId -eq $id)
 
 Write-Host "Uninstalling"
+$action = New-ScheduledTaskAction -Execute "$folder\TweAzA.exe" -Argument "/background"
+Register-ScheduledTask -TaskName "test" -TaskPath "\TweAzA\" -Action $action | Out-Null
 Invoke-Silent "$folder\Uninstall.exe" "/S _?=$folder"
 Test-That "the service is gone" (-not (Get-Service Windhawk -ErrorAction SilentlyContinue))
 Test-That "Windhawk isn't running" (-not (Get-Process windhawk -ErrorAction SilentlyContinue))
 Test-That "TweAzA is gone" (-not (Test-Path "$folder\TweAzA.exe"))
+Test-That "nothing starts it anymore" (-not (Get-ScheduledTask -TaskPath "\TweAzA\" -ErrorAction SilentlyContinue))
 Test-That "the skin is gone" (-not (Test-Path "$folder\Skins"))
 Test-That "the mods are still there" (Test-Path $data)
 Test-That "modpacks don't open with TweAzA anymore" (-not (Test-Path "HKLM:\Software\Classes\TweAzA.Modpack"))

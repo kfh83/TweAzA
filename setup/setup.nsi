@@ -49,6 +49,7 @@ SetCompressor /SOLID lzma
     !define USERFOLDER  "TweAzA_test"
     !define USERKEY     "Software\KhTest"
     !define MUTEX       "TweAzATestSetup"
+    !define TASKFOLDER  "KhTest"
 !else
     !define APPNAME     "TweAzA"
     !define APPKEY      "SOFTWARE\TweAzA"
@@ -61,6 +62,7 @@ SetCompressor /SOLID lzma
     !define USERFOLDER  "TweAzA"
     !define USERKEY     "Software\TweAzA"
     !define MUTEX       "TweAzASetup"
+    !define TASKFOLDER  "TweAzA"                ; in startup.cpp
 !endif
 !define LONGNAME        "${APPNAME} Mod Manager"
 !define UNINSTALLKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
@@ -564,6 +566,7 @@ Section "un.${APPNAME}"
     DeleteRegKey HKLM "Software\Classes\${FILETYPE}"
     ${RefreshShellIcons}
 
+    TwSetup::RemoveTasks "${TASKFOLDER}" "$INSTDIR\TweAzA.exe"
     Delete "$DESKTOP\${LONGNAME}.lnk"
     Delete "$SMPROGRAMS\${LONGNAME}.lnk"
     ; Somebody may have put other ones there

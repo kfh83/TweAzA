@@ -5,6 +5,7 @@
 #include <bcrypt.h>
 #include <sddl.h>
 #include <shlwapi.h>
+#include <taskschd.h>
 #include <tlhelp32.h>
 #include <winhttp.h>
 
@@ -13,10 +14,11 @@
 // twsetup.cpp
 //
 // A plugin for the setup program, with everything that NSIS can't do by itself: a
-// download that is checked, the Windhawk service, and permissions.
+// download that is checked, the Windhawk service, scheduled tasks, and permissions.
 //
-// All of the functions get their arguments from the stack.  Except for GetService they
-// push an empty string if everything went well, and a message for the user otherwise.
+// All of the functions get their arguments from the stack.  Except for GetService and
+// RemoveTasks they push an empty string if everything went well, and a message for the user
+// otherwise.
 // Nothing in here knows any names, so that the script can use others for a test.
 //
 ////////////////////////////////////////////////////////////////////////////
@@ -566,6 +568,109 @@ NSISFUNCTION(RemoveService)
         }
     }
     _PushError(ppstack, cchString, dwRet);
+}
+
+//****************************************************************************
+//
+//  Scheduled tasks
+//
+
+static BOOL _IsTaskFor(IRegisteredTask *prt, LPCWSTR pwzProgram)
+{
+    BOOL fRet = FALSE;
+    ITaskDefinition *ptd = NULL;
+    IActionCollection *pac = NULL;
+    IAction *pa = NULL;
+    IExecAction *pea = NULL;
+    BSTR bstrPath = NULL;
+    if (SUCCEEDED(prt->get_Definition(&ptd)) && SUCCEEDED(ptd->get_Actions(&pac)) &&
+        SUCCEEDED(pac->get_Item(1, &pa)) && SUCCEEDED(pa->QueryInterface(IID_IExecAction, (void **)&pea)) &&
+        SUCCEEDED(pea->get_Path(&bstrPath)) && bstrPath)
+    {
+        fRet = (StrCmpIW(bstrPath, pwzProgram) == 0);
+    }
+    SysFreeString(bstrPath);
+
+    IUnknown *rgpunk[] = { pea, pa, pac, ptd };
+    for (int i = 0; i < ARRAYSIZE(rgpunk); i++)
+    {
+        if (rgpunk[i])
+        {
+            rgpunk[i]->Release();
+        }
+    }
+    return fRet;
+}
+
+static void _RemoveTasks(ITaskFolder *ptf, LPCWSTR pwzProgram)
+{
+    IRegisteredTaskCollection *prtc;
+    if (SUCCEEDED(ptf->GetTasks(TASK_ENUM_HIDDEN, &prtc)))
+    {
+        // n.b. the numbers start at 1.  This is a copy, so they don't change.
+        LONG c = 0;
+        prtc->get_Count(&c);
+        for (LONG i = 1; i <= c; i++)
+        {
+            VARIANT varIndex;
+            IRegisteredTask *prt;
+            varIndex.vt   = VT_I4;
+            varIndex.lVal = i;
+            if (SUCCEEDED(prtc->get_Item(varIndex, &prt)))
+            {
+                BSTR bstrName = NULL;
+                if (_IsTaskFor(prt, pwzProgram) && SUCCEEDED(prt->get_Name(&bstrName)))
+                {
+                    ptf->DeleteTask(bstrName, 0);
+                    SysFreeString(bstrName);
+                }
+                prt->Release();
+            }
+        }
+        prtc->Release();
+    }
+}
+
+// Folder, program.  Removes the tasks of all users that start the program, and the folder if
+// there is nothing else in it.  There is no result, they don't hurt anybody without it.
+NSISFUNCTION(RemoveTasks)
+{
+    UNREFERENCED_PARAMETER(hwndParent);
+    UNREFERENCED_PARAMETER(cchString);
+    WCHAR wzFolder[256];
+    WCHAR wzProgram[MAX_PATH];
+    _Pop(ppstack, wzFolder, ARRAYSIZE(wzFolder));
+    _Pop(ppstack, wzProgram, ARRAYSIZE(wzProgram));
+
+    HRESULT hrInit = CoInitialize(NULL);
+    ITaskService *pts;
+    if (SUCCEEDED(CoCreateInstance(CLSID_TaskScheduler, NULL, CLSCTX_INPROC_SERVER, IID_ITaskService, (void **)&pts)))
+    {
+        VARIANT varEmpty;
+        VariantInit(&varEmpty);
+        BSTR bstrRoot = SysAllocString(L"\\");
+        BSTR bstrFolder = SysAllocString(wzFolder);
+        ITaskFolder *ptfRoot;
+        if (SUCCEEDED(pts->Connect(varEmpty, varEmpty, varEmpty, varEmpty)) &&
+            SUCCEEDED(pts->GetFolder(bstrRoot, &ptfRoot)))
+        {
+            ITaskFolder *ptf;
+            if (SUCCEEDED(ptfRoot->GetFolder(bstrFolder, &ptf)))
+            {
+                _RemoveTasks(ptf, wzProgram);
+                ptf->Release();
+                ptfRoot->DeleteFolder(bstrFolder, 0);
+            }
+            ptfRoot->Release();
+        }
+        SysFreeString(bstrRoot);
+        SysFreeString(bstrFolder);
+        pts->Release();
+    }
+    if (SUCCEEDED(hrInit))
+    {
+        CoUninitialize();
+    }
 }
 
 //****************************************************************************

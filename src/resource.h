@@ -513,6 +513,7 @@
 #define IDC_UPDATEPROGRESS          447
 #define IDC_UPDATESKIP              448
 #define IDC_UPDATEPAGE              449
+#define IDC_OPT_STARTUP             450
 
 //---------------------------------------------------------------------------
 // Commands

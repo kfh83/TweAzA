@@ -50,6 +50,10 @@ LONG UserOption_WriteData(LPCTSTR pszName, const void *pv, DWORD cb);
 BOOL UserOption_IsModHeld(LPCTSTR pszId);
 LONG UserOption_HoldMod(LPCTSTR pszId, BOOL fHold);
 
+// The user who runs us, like S-1-5-21-...  FALSE if we can't find out.
+#define CCH_MAXSID          190
+BOOL Util_GetUserSid(LPTSTR pszSid, int cchSid);
+
 // Our folder for files, which may not be there yet.  pszPath has room for MAX_PATH
 // characters.
 BOOL Util_GetUserFolder(LPTSTR pszPath);

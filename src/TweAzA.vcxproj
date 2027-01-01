@@ -62,7 +62,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>bcrypt.lib;comctl32.lib;shlwapi.lib;uxtheme.lib;version.lib;winhttp.lib;xmllite.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>bcrypt.lib;comctl32.lib;shlwapi.lib;taskschd.lib;uxtheme.lib;version.lib;winhttp.lib;xmllite.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -139,6 +139,7 @@
     <ClCompile Include="skinart.cpp" />
     <ClCompile Include="skindlg.cpp" />
     <ClCompile Include="splitvw.cpp" />
+    <ClCompile Include="startup.cpp" />
     <ClCompile Include="toolprev.cpp" />
     <ClCompile Include="tray.cpp" />
     <ClCompile Include="update.cpp" />
@@ -193,6 +194,7 @@
     <ClInclude Include="skinart.h" />
     <ClInclude Include="skindlg.h" />
     <ClInclude Include="splitvw.h" />
+    <ClInclude Include="startup.h" />
     <ClInclude Include="toolprev.h" />
     <ClInclude Include="tray.h" />
     <ClInclude Include="update.h" />

@@ -1,4 +1,5 @@
 #include "precomp.h"
+#include <sddl.h>       // for ConvertSidToStringSid
 #include "columns.h"
 #include "resource.h"
 #include "skin.h"
@@ -251,6 +252,31 @@ LONG UserOption_HoldMod(LPCTSTR pszId, BOOL fHold)
     }
     LONG lRet = RegDeleteKeyValue(HKEY_CURRENT_USER, c_szHeldKey, pszId);
     return (lRet == ERROR_FILE_NOT_FOUND) ? ERROR_SUCCESS : lRet;
+}
+
+BOOL Util_GetUserSid(LPTSTR pszSid, int cchSid)
+{
+    BOOL fRet = FALSE;
+    HANDLE hToken;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken))
+    {
+        union
+        {
+            TOKEN_USER  tu;
+            BYTE        rgb[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE];
+        } user;
+        DWORD cb;
+        LPTSTR psz;
+        if (GetTokenInformation(hToken, TokenUser, &user, sizeof(user), &cb) &&
+            ConvertSidToStringSid(user.tu.User.Sid, &psz))
+        {
+            fRet = (lstrlen(psz) < cchSid);
+            StrCpyN(pszSid, psz, cchSid);
+            LocalFree(psz);
+        }
+        CloseHandle(hToken);
+    }
+    return fRet;
 }
 
 BOOL Util_GetUserFolder(LPTSTR pszPath)

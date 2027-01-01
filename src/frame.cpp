@@ -207,7 +207,8 @@ CFrame::CFrame() : _hwndRebar(NULL), _hwndPlaces(NULL), _hwndTools(NULL),
                    _iEngine(WHS_NOTINSTALLED), _fFramed(FALSE), _fRegion(FALSE), _fActive(FALSE),
                    _iHotButton(-1), _iPressedButton(-1), _cxTitle(0), _fHideMenu(FALSE),
                    _fMenuActive(FALSE), _pszOpenFile(NULL), _hwndFocus(NULL), _fWatching(FALSE),
-                   _idAppUpdate(0), _fOfferUpdate(FALSE), _iView(-1)
+                   _fShown(FALSE), _nFirstShow(SW_SHOWNORMAL), _fQuiet(FALSE), _idAppUpdate(0),
+                   _fOfferUpdate(FALSE), _iView(-1)
 {
     ZeroMemory(&_au, sizeof(_au));
     _szHelp[0] = TEXT('\0');
@@ -222,7 +223,7 @@ CFrame::CFrame() : _hwndRebar(NULL), _hwndPlaces(NULL), _hwndTools(NULL),
     _rgpView[VIEW_QUEUE]   = &_viewQueue;
 }
 
-BOOL CFrame::Create(int nCmdShow)
+BOOL CFrame::Create(int nCmdShow, BOOL fBackground)
 {
     TCHAR szTitle[80];
     LoadString(g_hinst, IDS_APPTITLE, szTitle, ARRAYSIZE(szTitle));
@@ -238,10 +239,22 @@ BOOL CFrame::Create(int nCmdShow)
         return FALSE;
     }
 
-    ShowWindow(_hwnd, _LoadPlacement(nCmdShow));
-    UpdateWindow(_hwnd);
-    PostMessage(_hwnd, FM_CHECKWINDHAWK, 0, 0);
+    // n.b. a task can ask for any kind of window
+    _nFirstShow = _LoadPlacement(fBackground ? SW_SHOWNORMAL : nCmdShow);
+    _fQuiet = (fBackground && _tray.IsVisible());
+    if (!_fQuiet)
+    {
+        _ShowFirst(_nFirstShow);
+        UpdateWindow(_hwnd);
+    }
     return TRUE;
+}
+
+void CFrame::_ShowFirst(int nCmdShow)
+{
+    _fShown = TRUE;
+    ShowWindow(_hwnd, nCmdShow);
+    PostMessage(_hwnd, FM_CHECKWINDHAWK, 0, 0);
 }
 
 void CFrame::OpenFile(LPCTSTR pszPath)
@@ -401,7 +414,7 @@ int CFrame::_LoadPlacement(int nCmdShow)
 void CFrame::_SavePlacement()
 {
     WINDOWPLACEMENT wp = { sizeof(wp) };
-    if (GetWindowPlacement(_hwnd, &wp))
+    if (_fShown && GetWindowPlacement(_hwnd, &wp))
     {
         FRAMEPLACEMENT fp;
         fp.rcNormal = wp.rcNormalPosition;
@@ -928,10 +941,11 @@ void CFrame::_TellUpdates()
         LoadString(g_hinst, IDS_ALERT_UPDATES, szText, ARRAYSIZE(szText));
         _alert.Show(ALERT_UPDATES, szText);
     }
-    else if (!IsWindowVisible(_hwnd))
+    else if (!IsWindowVisible(_hwnd) && !_fQuiet)
     {
         _tray.ShowTip(szText);
     }
+    _fQuiet = FALSE;
 }
 
 void CFrame::_UpdateEngineStatus()
@@ -1162,7 +1176,14 @@ void CFrame::_ToggleViewOption(LPCTSTR pszName)
 
 void CFrame::_ShowFrame()
 {
-    ShowWindow(_hwnd, IsIconic(_hwnd) ? SW_RESTORE : SW_SHOW);
+    if (!_fShown)
+    {
+        _ShowFirst(_nFirstShow);
+    }
+    else
+    {
+        ShowWindow(_hwnd, IsIconic(_hwnd) ? SW_RESTORE : SW_SHOW);
+    }
 
     // There may be a dialog in front of it
     SetForegroundWindow(GetLastActivePopup(_hwnd));

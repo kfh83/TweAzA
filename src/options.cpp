@@ -6,6 +6,7 @@
 #include "resource.h"
 #include "skin.h"
 #include "skindlg.h"
+#include "startup.h"
 #include "toolprev.h"
 #include "tray.h"
 #include "util.h"
@@ -54,6 +55,7 @@ enum
 
     // These are our own ones, not options of Windhawk
     OT_TRAY,
+    OT_STARTUP,
     OT_EDITOR,                      // the program for Edit
     OT_USERCHECK,
     OT_USERCHECKNOT,                // we save the opposite
@@ -89,6 +91,7 @@ static const OPTIONCONTROL c_rgControls[] =
     { IDD_OPT_GENERAL,  IDC_OPT_APPUPDATES,     OT_USERCHECKNOT, 0,         SZ_OPTNOAPPUPDATES },
     { IDD_OPT_GENERAL,  IDC_OPT_DEVMODE,        OT_CHECKNOT,    WHO_APP,    TEXT("DevModeOptOut"),                  OA_NOTHING },
     { IDD_OPT_GENERAL,  IDC_OPT_TRAY,           OT_TRAY },
+    { IDD_OPT_GENERAL,  IDC_OPT_STARTUP,        OT_STARTUP },
     { IDD_OPT_GENERAL,  IDC_OPT_ALERTS,         OT_USERCHECKNOT, 0,         SZ_OPTHIDEALERTS },
     { IDD_OPT_GENERAL,  IDC_OPT_EDITOR,         OT_EDITOR },
     { IDD_OPT_LOOK,     IDC_OPT_STARTVIEW,      OT_STARTVIEW,   0,          SZ_OPTSTARTVIEW },
@@ -282,6 +285,10 @@ int COptionsPage::_ReadOption(const OPTIONCONTROL *poc)
     {
         iValue = Tray_IsEnabled();
     }
+    else if (poc->iType == OT_STARTUP)
+    {
+        iValue = Startup_IsEnabled();
+    }
     else if (poc->iType == OT_USERCHECK || poc->iType == OT_USERCHECKNOT || poc->iType == OT_STARTVIEW)
     {
         iValue = UserOption_Read(poc->pszName, 0);
@@ -296,6 +303,7 @@ int COptionsPage::_ReadOption(const OPTIONCONTROL *poc)
     case OT_CHECK:
     case OT_CHECKNOT:
     case OT_TRAY:
+    case OT_STARTUP:
     case OT_USERCHECK:
     case OT_USERCHECKNOT:
         iValue = ((iValue != 0) != (poc->iType == OT_CHECKNOT || poc->iType == OT_USERCHECKNOT));
@@ -388,6 +396,7 @@ int COptionsPage::_GetValue(const OPTIONCONTROL *poc)
     case OT_CHECK:
     case OT_CHECKNOT:
     case OT_TRAY:
+    case OT_STARTUP:
     case OT_USERCHECK:
     case OT_USERCHECKNOT:
         return Button_GetCheck(hwndControl) == BST_CHECKED;
@@ -445,6 +454,9 @@ LONG COptionsPage::_WriteOption(const OPTIONCONTROL *poc, int iValue)
 
     case OT_TRAY:
         return Tray_Enable(iValue);
+
+    case OT_STARTUP:
+        return Startup_Enable(iValue);
 
     case OT_USERCHECK:
     case OT_STARTVIEW:
