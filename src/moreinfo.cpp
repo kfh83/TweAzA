@@ -1,8 +1,11 @@
 #include "precomp.h"
 #include "moreinfo.h"
+#include "catalog.h"
+#include "html.h"
 #include "library.h"
 #include "modsrc.h"
 #include "resource.h"
+#include "reviews.h"
 #include "skinart.h"
 #include "skindlg.h"
 #include "util.h"
@@ -24,15 +27,21 @@
 #define SOURCE_DELAY        250     // ms
 
 #define MIM_SOURCE          (WM_APP + 1)    // from Download_Start
-#define MIM_CHANGELOG       (WM_APP + 2)    // ditto
+#define MIM_WEBFILE         (WM_APP + 2)    // ditto
 
 const TCHAR c_szMoreInfoClass[] = TEXT("TweAzAMoreInfo");
 
 CMoreInfo::CMoreInfo() : _hwndTabs(NULL), _hwndQueue(NULL), _hwndInstall(NULL),
                          _hwndTip(NULL), _iTab(TAB_DETAILS), _hfontBold(NULL), _pmod(NULL), _iSource(SRC_NONE),
-                         _idDownload(0), _iChangelog(SRC_NONE), _idChangelog(0),
-                         _pchChangelog(NULL), _cchChangelog(0), _fInstalled(FALSE)
+                         _idDownload(0), _fInstalled(FALSE)
 {
+    for (int i = 0; i < WEB_MAX; i++)
+    {
+        _rgFiles[i].iState = SRC_NONE;
+        _rgFiles[i].idDownload = 0;
+        _rgFiles[i].pch = NULL;
+        _rgFiles[i].cch = 0;
+    }
     ZeroMemory(_rghwndPage, sizeof(_rghwndPage));
     _szTitle[0] = TEXT('\0');
     _szDescription[0] = TEXT('\0');
@@ -86,7 +95,8 @@ void CMoreInfo::_ShowTab(int iTab, BOOL fShow)
     // WARNING!  Must be in the same order as the TAB_* values
     static const UINT c_rgids[] =
     {
-        IDS_TAB_DETAILS, IDS_TAB_SETTINGS, IDS_TAB_SOURCE, IDS_TAB_CHANGELOG, IDS_TAB_ADVANCED, IDS_TAB_LOG
+        IDS_TAB_DETAILS, IDS_TAB_SETTINGS, IDS_TAB_SOURCE, IDS_TAB_CHANGELOG, IDS_TAB_REVIEWS,
+        IDS_TAB_ADVANCED, IDS_TAB_LOG
     };
     C_ASSERT(ARRAYSIZE(c_rgids) == TAB_MAX);
 
@@ -196,14 +206,21 @@ BOOL CMoreInfo::_OnCreate()
     // SetMod shows it, once there is a mod
     _hwndTabs = CreateControl(WC_TABCONTROL, WS_TABSTOP | WS_CLIPSIBLINGS,
                               0, _hwnd, IDC_TABS);
-    if (!_hwndTabs || !_readme.Create(_hwnd) || !_changelog.Create(_hwnd))
+    if (!_hwndTabs || !_readme.Create(_hwnd))
     {
         return FALSE;
     }
 
     SkinTabs_Attach(_hwndTabs);
     Edge_Attach(_readme.GetWindow());
-    Edge_Attach(_changelog.GetWindow());
+    for (int i = 0; i < WEB_MAX; i++)
+    {
+        if (!_rgFiles[i].page.Create(_hwnd))
+        {
+            return FALSE;
+        }
+        Edge_Attach(_rgFiles[i].page.GetWindow());
+    }
 
     // n.b. TAB goes through them in this order
     _AddPage(TAB_DETAILS, _readme.GetWindow());
@@ -216,7 +233,8 @@ BOOL CMoreInfo::_OnCreate()
         _AddPage(TAB_SETTINGS, _settings.GetWindow());
     }
     _AddPage(TAB_SOURCE, _CreateTextPage());
-    _AddPage(TAB_CHANGELOG, _changelog.GetWindow());
+    _AddPage(TAB_CHANGELOG, _rgFiles[WEB_CHANGELOG].page.GetWindow());
+    _AddPage(TAB_REVIEWS, _rgFiles[WEB_REVIEWS].page.GetWindow());
     if (_fInstalled)
     {
         // Uses the same template, the difference is what goes into the form
@@ -345,7 +363,10 @@ void CMoreInfo::SetText(LPCTSTR pszTitle, LPCTSTR pszDescription)
 {
     _pmod = NULL;
     _idDownload = 0;
-    _idChangelog = 0;
+    for (int i = 0; i < WEB_MAX; i++)
+    {
+        _rgFiles[i].idDownload = 0;
+    }
     _UpdateTip();
     _SetHeader(pszTitle, pszDescription);
     ShowWindow(_hwndTabs, SW_HIDE);
@@ -363,6 +384,12 @@ void CMoreInfo::SetMod(const MODINFO *pmod)
             _advanced.Refresh();
             _UpdateLog();
         }
+
+        // Nobody knew about them before there was a catalog
+        if (_rgFiles[WEB_REVIEWS].iState == SRC_NONE && g_catalog.HasReviews(pmod->pszId))
+        {
+            _InitWebFile(WEB_REVIEWS);
+        }
         return;
     }
     _pmod = pmod;
@@ -373,7 +400,10 @@ void CMoreInfo::SetMod(const MODINFO *pmod)
     _SetHeader(pmod->pszTitle, pmod->pszDescription);
     ShowWindow(_hwndTabs, SW_SHOW);
     _InitSource();
-    _InitChangelog();
+    for (int i = 0; i < WEB_MAX; i++)
+    {
+        _InitWebFile(i);
+    }
     _ShowCurrentTab();
 
     if (_fInstalled)
@@ -418,8 +448,9 @@ void CMoreInfo::_InitSource()
 void CMoreInfo::_WaitForFiles()
 {
     int iTab = _GetCurrentTab();
+    int iFile = _GetCurrentWebFile();
     if (_pmod && ((_iSource == SRC_WANTED && (iTab == TAB_DETAILS || iTab == TAB_SOURCE)) ||
-                  (_iChangelog == SRC_WANTED && iTab == TAB_CHANGELOG)))
+                  (iFile >= 0 && _rgFiles[iFile].iState == SRC_WANTED)))
     {
         SetTimer(_hwnd, IDT_SOURCE, SOURCE_DELAY, NULL);
     }
@@ -496,70 +527,102 @@ void CMoreInfo::_ShowSource()
 
 //****************************************************************************
 //
-//  Changelog
+//  Changelog and reviews
 //
-//  This one is always for the web site, and has all of the versions in it.  It
-//  gets downloaded again for every mod, so that it is never too old to have the
-//  latest one.
+//  The changelog is always the one of the web site, and has all of the versions in it.
 //
 
-void CMoreInfo::_InitChangelog()
+// WEB_* value, or -1 if the current tab is another one
+int CMoreInfo::_GetCurrentWebFile()
 {
-    WCHAR wzPath[256];
-    char *pchOld = _pchChangelog;
-    _idChangelog = 0;
-    _pchChangelog = NULL;
-    _iChangelog = ModSource_GetPath(_pmod->pszId, wzPath, ARRAYSIZE(wzPath)) ? SRC_WANTED : SRC_NONE;
-
-    // n.b. the page has to let go of the old one first
-    _ShowChangelog();
-    LocalFree(pchOld);
-    _ShowTab(TAB_CHANGELOG, _iChangelog != SRC_NONE);
+    int iTab = _GetCurrentTab();
+    return (iTab == TAB_CHANGELOG) ? WEB_CHANGELOG : (iTab == TAB_REVIEWS) ? WEB_REVIEWS : -1;
 }
 
-void CMoreInfo::_LoadChangelog()
+void CMoreInfo::_InitWebFile(int iFile)
+{
+    WCHAR wzPath[256];
+    WEBFILE *pwf = &_rgFiles[iFile];
+    char *pchOld = pwf->pch;
+    pwf->idDownload = 0;
+    pwf->pch = NULL;
+
+    // Only a few of the mods have reviews, and the catalog knows which ones.  For the others
+    // the tab would go away as soon as somebody clicks it.
+    BOOL fThere = ModSource_GetPath(_pmod->pszId, wzPath, ARRAYSIZE(wzPath)) &&
+                  (iFile != WEB_REVIEWS || g_catalog.HasReviews(_pmod->pszId));
+    pwf->iState = fThere ? SRC_WANTED : SRC_NONE;
+
+    // n.b. the page has to let go of the old one first
+    _ShowWebFile(iFile);
+    LocalFree(pchOld);
+}
+
+void CMoreInfo::_LoadWebFile(int iFile)
 {
     // The id is fine, o.w. this would be SRC_NONE
     WCHAR wzPath[256];
-    wnsprintfW(wzPath, ARRAYSIZE(wzPath), L"/changelogs/%s.md", _pmod->pszId);
-    _idChangelog = Download_Start(_hwnd, MIM_CHANGELOG, SZ_MODSHOST, wzPath);
-    _iChangelog = _idChangelog ? SRC_LOADING : SRC_FAILED;
-    _ShowChangelog();
+    WEBFILE *pwf = &_rgFiles[iFile];
+    wnsprintfW(wzPath, ARRAYSIZE(wzPath), (iFile == WEB_REVIEWS) ? L"/reviews/%s.json" : L"/changelogs/%s.md",
+               _pmod->pszId);
+    pwf->idDownload = Download_Start(_hwnd, MIM_WEBFILE, SZ_MODSHOST, wzPath);
+    pwf->iState = pwf->idDownload ? SRC_LOADING : SRC_FAILED;
+    _ShowWebFile(iFile);
 }
 
-void CMoreInfo::_OnChangelog(DOWNLOAD *pdl)
+void CMoreInfo::_OnWebFile(DOWNLOAD *pdl)
 {
-    // The user may have gone on to another mod
-    if (pdl->id == _idChangelog)
+    for (int i = 0; i < WEB_MAX; i++)
     {
-        _idChangelog = 0;
-        _pchChangelog = pdl->pch;
-        _cchChangelog = pdl->cch;
-        pdl->pch = NULL;
-        _iChangelog = _pchChangelog ? SRC_READY : pdl->fNotFound ? SRC_NONE : SRC_FAILED;
-        _ShowChangelog();
-        _ShowTab(TAB_CHANGELOG, _iChangelog != SRC_NONE);
+        // The user may have gone on to another mod
+        WEBFILE *pwf = &_rgFiles[i];
+        if (pdl->id == pwf->idDownload)
+        {
+            pwf->idDownload = 0;
+            pwf->pch = pdl->pch;
+            pwf->cch = pdl->cch;
+            pdl->pch = NULL;
+            pwf->iState = pwf->pch ? SRC_READY : pdl->fNotFound ? SRC_NONE : SRC_FAILED;
+            if (i == WEB_REVIEWS && pwf->pch)
+            {
+                _MakeReviews(pwf);
+            }
+            _ShowWebFile(i);
+        }
     }
     Download_Free(pdl);
 }
 
-void CMoreInfo::_ShowChangelog()
+// Replaces the file with the page
+void CMoreInfo::_MakeReviews(WEBFILE *pwf)
 {
-    // n.b. there is no tab for SRC_NONE
-    switch (_iChangelog)
+    CHtml html;
+    int cReviews = Reviews_MakePage(pwf->pch, pwf->cch, _pmod->pszId, &html);
+    pwf->iState = (cReviews < 0 || !html.IsValid()) ? SRC_FAILED : (cReviews == 0) ? SRC_NONE : SRC_READY;
+    LocalFree(pwf->pch);
+    pwf->cch = html.GetLength();
+    pwf->pch = html.Detach();
+}
+
+// The page, and whether there is a tab for it
+void CMoreInfo::_ShowWebFile(int iFile)
+{
+    WEBFILE *pwf = &_rgFiles[iFile];
+    BOOL fReviews = (iFile == WEB_REVIEWS);
+    if (pwf->iState == SRC_READY && fReviews)
     {
-    case SRC_READY:
-        _changelog.SetMarkdown(_pchChangelog, _cchChangelog);
-        break;
-
-    case SRC_FAILED:
-        _changelog.SetMessage(IDS_CHANGELOGFAILED);
-        break;
-
-    default:
-        _changelog.SetMessage(IDS_LOADING);
-        break;
+        pwf->page.SetHtml(pwf->pch, pwf->cch);
     }
+    else if (pwf->iState == SRC_READY)
+    {
+        pwf->page.SetMarkdown(pwf->pch, pwf->cch);
+    }
+    else
+    {
+        pwf->page.SetMessage((pwf->iState != SRC_FAILED) ? IDS_LOADING :
+                             fReviews ? IDS_REVIEWSFAILED : IDS_CHANGELOGFAILED);
+    }
+    _ShowTab(fReviews ? TAB_REVIEWS : TAB_CHANGELOG, pwf->iState != SRC_NONE);
 }
 
 void CMoreInfo::ShowChangelog()
@@ -765,9 +828,12 @@ LRESULT CMoreInfo::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         return 0;
 
     case WM_NCDESTROY:
-        // The page has been destroyed by now
-        LocalFree(_pchChangelog);
-        _pchChangelog = NULL;
+        // The pages have been destroyed by now
+        for (int i = 0; i < WEB_MAX; i++)
+        {
+            LocalFree(_rgFiles[i].pch);
+            _rgFiles[i].pch = NULL;
+        }
         break;
 
     case WM_SIZE:
@@ -823,9 +889,12 @@ LRESULT CMoreInfo::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             {
                 _iSource = SRC_WANTED;
             }
-            if (_iChangelog == SRC_FAILED)
+            for (int i = 0; i < WEB_MAX; i++)
             {
-                _iChangelog = SRC_WANTED;
+                if (_rgFiles[i].iState == SRC_FAILED)
+                {
+                    _rgFiles[i].iState = SRC_WANTED;
+                }
             }
             _iTab = _GetCurrentTab();
             _ShowCurrentTab();
@@ -834,11 +903,11 @@ LRESULT CMoreInfo::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     case WM_TIMER:
         KillTimer(hwnd, IDT_SOURCE);
-        if (_pmod && _GetCurrentTab() == TAB_CHANGELOG)
+        if (_pmod && _GetCurrentWebFile() >= 0)
         {
-            if (_iChangelog == SRC_WANTED)
+            if (_rgFiles[_GetCurrentWebFile()].iState == SRC_WANTED)
             {
-                _LoadChangelog();
+                _LoadWebFile(_GetCurrentWebFile());
             }
         }
         else if (_pmod && _iSource == SRC_WANTED)
@@ -847,8 +916,8 @@ LRESULT CMoreInfo::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         }
         return 0;
 
-    case MIM_CHANGELOG:
-        _OnChangelog((DOWNLOAD *)lParam);
+    case MIM_WEBFILE:
+        _OnWebFile((DOWNLOAD *)lParam);
         return 0;
 
     case MIM_SOURCE:

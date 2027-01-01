@@ -55,6 +55,7 @@
     <ClCompile Include="queue.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="queueview.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="readme.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="reviews.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="file.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="installer.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="profile.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -115,6 +116,7 @@
     <ClInclude Include="precomp.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="queue.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="readme.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="reviews.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="resource.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="file.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="installer.h"><Filter>Header Files</Filter></ClInclude>

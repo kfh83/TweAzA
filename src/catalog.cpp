@@ -35,16 +35,28 @@ void CCatalog::Terminate()
     _hdpaMods = _hdpaOld = NULL;
 }
 
-const MODINFO *CCatalog::Find(LPCTSTR pszId) const
+const CATALOGMOD *CCatalog::_Find(LPCTSTR pszId) const
 {
     for (int i = 0; i < GetCount(); i++)
     {
         if (StrCmp(GetMod(i)->mod.pszId, pszId) == 0)
         {
-            return &GetMod(i)->mod;
+            return GetMod(i);
         }
     }
     return NULL;
+}
+
+const MODINFO *CCatalog::Find(LPCTSTR pszId) const
+{
+    const CATALOGMOD *pcm = _Find(pszId);
+    return pcm ? &pcm->mod : NULL;
+}
+
+BOOL CCatalog::HasReviews(LPCTSTR pszId) const
+{
+    const CATALOGMOD *pcm = _Find(pszId);
+    return pcm && pcm->cReviews > 0;
 }
 
 BOOL CCatalog::HasUpdate(const MODINFO *pmod) const
@@ -114,6 +126,11 @@ static void _ReadDetails(CJsonReader *pjson, CATALOGMOD *pcm)
             {
                 pjson->ReadNumber(&d);
                 pcm->iRating = min(max((int)d, 0), 10);
+            }
+            else if (StrCmp(szName, TEXT("reviews")) == 0)
+            {
+                pjson->ReadNumber(&d);
+                pcm->cReviews = (int)d;
             }
             else if (StrCmp(szName, TEXT("defaultSorting")) == 0)
             {

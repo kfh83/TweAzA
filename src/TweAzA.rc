@@ -796,6 +796,7 @@ BEGIN
     IDS_TAB_LOG             "Log"
     IDS_TAB_ADVANCED        "Advanced"
     IDS_TAB_CHANGELOG       "Changelog"
+    IDS_TAB_REVIEWS         "Reviews"
     IDS_VERSION_LATEST      "Latest"
     IDS_VERSION_NEEDS       "Needs Windhawk %s"         // Localize: %s is a version number, also below
     IDS_VERSION_HELD        "%s (held)"
@@ -1005,6 +1006,11 @@ BEGIN
     IDS_STATUS_NOCATALOG    "No list of mods"
     IDS_CHANGELOGFAILED     "The changelog could not be downloaded. Please check your Internet connection and select the mod again."
     IDS_VERSIONSFAILED      "The list of versions could not be downloaded."
+    IDS_REVIEWSFAILED       "The reviews could not be downloaded. Please check your Internet connection and select the mod again."
+    IDS_REVIEW_BYLINE       "%s, version %s"            // Localize: a date, and the version of the mod
+    IDS_REVIEW_HELPFUL      "%d people found this helpful"
+    IDS_REVIEW_HELPFULONE   "1 person found this helpful"
+    IDS_REVIEW_WRITE        "Write a review on windhawk.net"
 END
 
 // About.  In the credits every line is centered, and the ones with a * are bold.

@@ -11,6 +11,7 @@ typedef struct tagCATALOGMOD
     MODINFO     mod;
     int         cUsers;
     int         iRating;            // 0 to 10, two for every star
+    int         cReviews;           // see reviews.h
     double      dPopularity;        // only good for sorting
     double      dTrend;             // ditto
     double      dPublished;         // ms since 1970
@@ -38,12 +39,16 @@ public:
     // NULL if there is no such mod
     const MODINFO *Find(LPCTSTR pszId) const;
 
+    // Also for mods that are not in here, those have none
+    BOOL HasReviews(LPCTSTR pszId) const;
+
     // Whether there is another version of an installed mod.  Nobody knows as
     // long as the catalog isn't loaded, this returns FALSE then.  Only for
     // g_library, which knows if the user wants to have it.
     BOOL HasUpdate(const MODINFO *pmod) const;
 
 private:
+    const CATALOGMOD *_Find(LPCTSTR pszId) const;
     static void _FreeMod(CATALOGMOD *pcm);
     static void _FreeMods(HDPA hdpaMods);
 

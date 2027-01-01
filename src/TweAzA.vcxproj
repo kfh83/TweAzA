@@ -135,6 +135,7 @@
     <ClCompile Include="queue.cpp" />
     <ClCompile Include="queueview.cpp" />
     <ClCompile Include="readme.cpp" />
+    <ClCompile Include="reviews.cpp" />
     <ClCompile Include="searchview.cpp" />
     <ClCompile Include="settings.cpp" />
     <ClCompile Include="setval.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="profile.h" />
     <ClInclude Include="queue.h" />
     <ClInclude Include="readme.h" />
+    <ClInclude Include="reviews.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="settings.h" />
     <ClInclude Include="setval.h" />

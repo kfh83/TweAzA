@@ -188,6 +188,7 @@
 #define IDS_TAB_LOG                 183
 #define IDS_TAB_ADVANCED            184
 #define IDS_TAB_CHANGELOG           185
+#define IDS_TAB_REVIEWS             417
 #define IDS_VERSION_LATEST          186
 #define IDS_VERSION_NEEDS           187
 #define IDS_VERSION_HELD            188
@@ -410,6 +411,11 @@
 #define IDS_STATUS_NOCATALOG        296
 #define IDS_CHANGELOGFAILED         298
 #define IDS_VERSIONSFAILED          299
+#define IDS_REVIEWSFAILED           412
+#define IDS_REVIEW_BYLINE           413
+#define IDS_REVIEW_HELPFUL          414
+#define IDS_REVIEW_HELPFULONE       415
+#define IDS_REVIEW_WRITE            416
 
 //---------------------------------------------------------------------------
 // Controls

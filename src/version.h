@@ -8,7 +8,7 @@
 #ifndef _VERSION_H
 #define _VERSION_H
 
-#define VERSION_NUMBERS     0,9,0,2
-#define VERSION_TEXT        "0.9c"
+#define VERSION_NUMBERS     0,9,1,0
+#define VERSION_TEXT        "0.9.1"
 
 #endif  // _VERSION_H

@@ -33,13 +33,14 @@ public:
     void ShowChangelog();
 
 protected:
-    // From left to right.  Changelog and Log are not always there.
+    // From left to right.  Changelog, Reviews and Log are not always there.
     enum
     {
         TAB_DETAILS = 0,
         TAB_SETTINGS,
         TAB_SOURCE,
         TAB_CHANGELOG,
+        TAB_REVIEWS,
         TAB_ADVANCED,
         TAB_LOG,
         TAB_MAX
@@ -55,15 +56,33 @@ protected:
         FACT_MAX
     };
 
-    // Where we are with the source code of the mod, and with its changelog
+    // Where we are with the source code of the mod, and with the other files
     enum
     {
-        SRC_NONE = 0,                       // the mod is not on the web site
+        SRC_NONE = 0,                       // the web site doesn't have it
         SRC_WANTED,                         // as soon as somebody wants to see it
         SRC_LOADING,
-        SRC_READY,                          // in g_sources, or in _pchChangelog
+        SRC_READY,                          // in g_sources, or in a WEBFILE
         SRC_FAILED
     };
+
+    // The ones with a page of their own.  They get downloaded again for every mod, so that
+    // they are never too old.
+    enum
+    {
+        WEB_CHANGELOG = 0,
+        WEB_REVIEWS,
+        WEB_MAX
+    };
+
+    typedef struct tagWEBFILE
+    {
+        CReadme     page;
+        int         iState;                 // SRC_*
+        UINT        idDownload;             // 0 if we are not waiting for one
+        char        *pch;                   // what the page shows
+        UINT        cch;
+    } WEBFILE;
 
     // *** CImpWndProc override ***
     LRESULT v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -92,10 +111,12 @@ protected:
     void _LoadSource();
     void _OnSource(DOWNLOAD *pdl);
     void _ShowSource();
-    void _InitChangelog();
-    void _LoadChangelog();
-    void _OnChangelog(DOWNLOAD *pdl);
-    void _ShowChangelog();
+    int _GetCurrentWebFile();
+    void _InitWebFile(int iFile);
+    void _LoadWebFile(int iFile);
+    void _OnWebFile(DOWNLOAD *pdl);
+    void _MakeReviews(WEBFILE *pwf);
+    void _ShowWebFile(int iFile);
     void _UpdateFont();
 
     HWND            _hwndTabs;
@@ -106,7 +127,6 @@ protected:
     int             _iTab;                  // TAB_*, the one that the user has picked.  This
                                             // mod may not have it.
     CReadme         _readme;                // the Details tab
-    CReadme         _changelog;
     CSettingsPage   _settings;
     CAdvancedPage   _advanced;
     CLogPage        _log;
@@ -114,10 +134,7 @@ protected:
     const MODINFO   *_pmod;                 // NULL after SetText
     int             _iSource;               // SRC_*
     UINT            _idDownload;            // 0 if we are not waiting for one
-    int             _iChangelog;            // SRC_*
-    UINT            _idChangelog;           // same as _idDownload
-    char            *_pchChangelog;         // what _changelog shows
-    UINT            _cchChangelog;
+    WEBFILE         _rgFiles[WEB_MAX];
     TCHAR           _szTitle[80];
     TCHAR           _szDescription[2048];
     BOOL            _fInstalled;
