@@ -84,6 +84,19 @@ protected:
         UINT        cch;
     } WEBFILE;
 
+    // Everything above the tabs
+    typedef struct tagHEADERLAYOUT
+    {
+        BOOL    fTall;                      // everything has its own line
+        RECT    rcTitle;
+        RECT    rcDescription;              // on the last line of this if it isn't tall
+        int     yFacts;
+        int     cyFact;                     // of every line with one
+        POINT   ptQueue;
+        POINT   ptInstall;
+        int     yTabs;
+    } HEADERLAYOUT;
+
     // *** CImpWndProc override ***
     LRESULT v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -96,7 +109,9 @@ protected:
     HWND _CreateTextPage();
     void _SetHeader(LPCTSTR pszTitle, LPCTSTR pszDescription);
     LPCTSTR _GetFact(int iFact, LPTSTR pszLabel, int cchLabel);
-    BOOL _GetFactRects(HDC hdc, RECT *prgrcLabel, RECT *prgrcValue);
+    BOOL _IsTall();
+    void _GetHeader(HDC hdc, HEADERLAYOUT *phl);
+    BOOL _GetFactRects(HDC hdc, const HEADERLAYOUT *phl, RECT *prgrcLabel, RECT *prgrcValue);
     void _UpdateTip();
     HWND _CreateButton(UINT ids, UINT idCmd);
     void _EnableButton(HWND hwndButton, BOOL fEnable);

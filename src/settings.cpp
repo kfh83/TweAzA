@@ -47,13 +47,20 @@ enum
 #define DY_BUTTON           14
 #define DXY_RELATED         4
 #define DX_INDENT           8       // for the settings in a group
+#define DX_CHECKGAP         4       // between a check box and its name
+
+// In a page like this the column with Reset and Apply would be larger than what is left of
+// the fields, so they go below the form
+#define DX_NARROWMAX        (2 * DX_MARGIN + DX_FIELD + DX_MARGIN + 2 * DX_BUTTON + DXY_RELATED)
+#define DY_NARROWMIN        120
 
 //****************************************************************************
 //
 //  CSettingsForm
 //
 
-CSettingsForm::CSettingsForm() : _pSettings(NULL), _cSettings(0), _prgText(NULL), _yPos(0),
+CSettingsForm::CSettingsForm() : _pSettings(NULL), _cSettings(0), _prgText(NULL), _hwndReset(NULL),
+                                 _hwndApply(NULL), _yPos(0),
                                  _iWheelDelta(0), _fLoading(FALSE), _hfontBold(NULL), _hfontSmall(NULL)
 {
 }
@@ -97,12 +104,11 @@ void CSettingsForm::SetSettings(const MODSETTING *pSettings, int cSettings, cons
     _UpdateThemes();
 
     // The buttons come last in the tab order
-    static const int c_rgidButtons[] = { IDC_RESETSETTINGS, IDC_APPLYSETTINGS };
-    for (int i = 0; i < ARRAYSIZE(c_rgidButtons); i++)
+    const HWND rghwndButtons[] = { _hwndReset, _hwndApply };
+    for (int i = 0; i < ARRAYSIZE(rghwndButtons); i++)
     {
-        HWND hwndButton = GetDlgItem(_hwnd, c_rgidButtons[i]);
-        ShowWindow(hwndButton, (_cSettings > 0) ? SW_SHOW : SW_HIDE);
-        SetWindowPos(hwndButton, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        ShowWindow(rghwndButtons[i], (_cSettings > 0) ? SW_SHOW : SW_HIDE);
+        SetWindowPos(rghwndButtons[i], HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
     ShowWindow(GetDlgItem(_hwnd, IDC_SETTINGSTEXT), (_cSettings == 0) ? SW_SHOW : SW_HIDE);
 
@@ -226,7 +232,7 @@ void CSettingsForm::_CreateRow(int iSetting, const SETTINGVALUE *psv)
         TCHAR szName[256];
         EscapeAmpersands(pss->pszName, szName, ARRAYSIZE(szName));
         HWND hwndCheck = _CreateRowControl(iSetting, RC_FIELD, WC_BUTTON, szName,
-                                           WS_TABSTOP | BS_AUTOCHECKBOX | BS_NOTIFY, 0);
+                                           WS_TABSTOP | BS_AUTOCHECKBOX | BS_MULTILINE | BS_NOTIFY, 0);
         Button_SetCheck(hwndCheck, psv->iValue ? BST_CHECKED : BST_UNCHECKED);
         if (_hfontBold)
         {
@@ -240,7 +246,7 @@ void CSettingsForm::_CreateRow(int iSetting, const SETTINGVALUE *psv)
     // that order to find the name of the field.
     //
     HWND hwndLabel = _CreateRowControl(iSetting, RC_LABEL, WC_STATIC, pss->pszName,
-                                       SS_NOPREFIX | SS_ENDELLIPSIS, 0);
+                                       SS_NOPREFIX | (pss->pszElement ? SS_ENDELLIPSIS : SS_EDITCONTROL), 0);
     if (_hfontBold)
     {
         SetWindowFont(hwndLabel, _hfontBold, FALSE);
@@ -332,17 +338,17 @@ void CSettingsForm::_UpdateThemes()
     }
 }
 
-//***   _GetDescriptionHeight
+//***   _GetTextHeight
 // NOTES
 //  Many of the descriptions end with an empty line, that doesn't count.
 //
 //  If there is less room, the lines break in the same places until the longest one doesn't
 //  fit anymore.
-static int _GetDescriptionHeight(HDC hdc, LPCTSTR psz, int cx, ROWTEXT *prt)
+static int _GetTextHeight(HDC hdc, LPCTSTR psz, int cx, TEXTHEIGHT *pth)
 {
-    if (cx >= prt->cxMin && cx <= prt->cxMax)
+    if (cx >= pth->cxMin && cx <= pth->cxMax)
     {
-        return prt->cyDescription;
+        return pth->cy;
     }
 
     int cch = psz ? lstrlen(psz) : 0;
@@ -359,11 +365,14 @@ static int _GetDescriptionHeight(HDC hdc, LPCTSTR psz, int cx, ROWTEXT *prt)
                                      DT_EDITCONTROL);
     }
 
-    // With the same height as before, it is the same for everything in between too
-    BOOL fSame = (prt->cxMax > 0 && rc.bottom == prt->cyDescription);
-    prt->cxMin = fSame ? min(prt->cxMin, rc.right) : rc.right;
-    prt->cxMax = fSame ? max(prt->cxMax, cx) : cx;
-    prt->cyDescription = rc.bottom;
+    // With the same height as before, it is the same for everything in between too.  A single
+    // line doesn't get any lower.
+    TEXTMETRIC tm;
+    GetTextMetrics(hdc, &tm);
+    BOOL fSame = (pth->cxMax > 0 && rc.bottom == pth->cy);
+    pth->cxMin = fSame ? min(pth->cxMin, rc.right) : rc.right;
+    pth->cxMax = (rc.bottom <= tm.tmHeight) ? INT_MAX : fSame ? max(pth->cxMax, cx) : cx;
+    pth->cy    = rc.bottom;
     return rc.bottom;
 }
 
@@ -436,7 +445,8 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
     int cxRelated = _MapX(DXY_RELATED);
     int cxButton = _MapX(DX_BUTTON);
     int cyButton = _MapY(DY_BUTTON);
-    int xRight = max(cxForm - 2 * (cxMargin + cxButton) - cxRelated, cxMargin + _MapX(DX_FIELDMIN));
+    int cxColumn = (GetParent(_hwndApply) == _hwnd) ? cxMargin + 2 * cxButton + cxRelated : 0;
+    int xRight = max(cxForm - cxMargin - cxColumn, cxMargin + _MapX(DX_FIELDMIN));
     int xFieldRight = min(max(cxForm / 2, cxMargin + _MapX(DX_FIELD)), xRight);
     int y = _MapY(DY_MARGIN) - (fMove ? _yPos : 0);
     int yStart = y;
@@ -460,8 +470,19 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
         int x = max(min(cxMargin + pss->iLevel * _MapX(DX_INDENT), xFieldRight - _MapX(DX_FIELDMIN)), cxMargin);
         y += cyGap;
 
-        // Name.  Add and Remove are in line with the right edge of the fields.
+        // Name.  Add and Remove are in line with the right edge of the fields, there is only
+        // one line next to them.
         int cyName = _MapY(fCheck ? DY_CHECKBOX : DY_NAME);
+        if (!pss->pszElement)
+        {
+            TEXTMETRIC tm;
+            SelectFont(hdc, _hfontBold ? _hfontBold : hfont);
+            GetTextMetrics(hdc, &tm);
+            int cxCheck = fCheck ? GetSystemMetrics(SM_CXMENUCHECK) + _MapX(DX_CHECKGAP) : 0;
+            int cyText = _GetTextHeight(hdc, pss->pszName, max(xRight - x - cxCheck, 1), &prt->thName);
+            cyName += max(cyText - tm.tmHeight, 0);
+            SelectFont(hdc, hfont);
+        }
         if (pss->pszElement)
         {
             int xAdd = max(xFieldRight - 2 * cxButton - cxRelated, x);
@@ -481,7 +502,7 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
         y += cyName;
 
         SelectFont(hdc, _hfontSmall ? _hfontSmall : hfont);
-        int cyDescription = _GetDescriptionHeight(hdc, pss->pszDescription, xRight - x, prt);
+        int cyDescription = _GetTextHeight(hdc, pss->pszDescription, xRight - x, &prt->thDescription);
         SelectFont(hdc, hfont);
         if (cyDescription > 0)
         {
@@ -562,13 +583,15 @@ void CSettingsForm::_Layout()
 
     int cxMargin = _MapX(DX_MARGIN);
     int cyMargin = _MapY(DY_MARGIN);
-    int cxButton = _MapX(DX_BUTTON);
-    int cyButton = _MapY(DY_BUTTON);
-    int xApply = rc.right - cxMargin - cxButton;
-    int yButton = rc.bottom - cyMargin - cyButton;
-    MoveWindow(GetDlgItem(_hwnd, IDC_RESETSETTINGS), xApply - _MapX(DXY_RELATED) - cxButton, yButton,
-               cxButton, cyButton, TRUE);
-    MoveWindow(GetDlgItem(_hwnd, IDC_APPLYSETTINGS), xApply, yButton, cxButton, cyButton, TRUE);
+    if (GetParent(_hwndApply) == _hwnd)
+    {
+        int cxButton = _MapX(DX_BUTTON);
+        int cyButton = _MapY(DY_BUTTON);
+        int xApply = rc.right - cxMargin - cxButton;
+        int yButton = rc.bottom - cyMargin - cyButton;
+        MoveWindow(_hwndReset, xApply - _MapX(DXY_RELATED) - cxButton, yButton, cxButton, cyButton, TRUE);
+        MoveWindow(_hwndApply, xApply, yButton, cxButton, cyButton, TRUE);
+    }
     MoveWindow(GetDlgItem(_hwnd, IDC_SETTINGSTEXT), cxMargin, cyMargin, max(rc.right - 2 * cxMargin, 0),
                _MapY(DY_TEXT), TRUE);
 }
@@ -786,6 +809,8 @@ INT_PTR CSettingsForm::v_DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
     {
     case WM_INITDIALOG:
         Edge_Attach(hwnd);
+        _hwndReset = GetDlgItem(hwnd, IDC_RESETSETTINGS);
+        _hwndApply = GetDlgItem(hwnd, IDC_APPLYSETTINGS);
         return FALSE;       // don't take the focus
 
     case WM_NCDESTROY:
@@ -1022,6 +1047,7 @@ void CSettingsPage::_ChangeList(int iHeading, BOOL fRemove)
     _store.TakeFrom(&store);
     _fNewLists = TRUE;
     _form.SetSettings(_pSettings, _cSettings, _psvLoaded, TRUE);
+    _Layout();
     _SetChanged(TRUE);
 
     for (int i = 0; i < _cSettings; i++)
@@ -1063,6 +1089,7 @@ void CSettingsPage::SetMod(const MODINFO *pmod)
     v_Load();
     _form.SetEmptyText(pmod->fBadSettings ? IDS_BADSETTINGS : IDS_NOSETTINGS);
     _form.SetSettings(_pSettings, _cSettings, _psvLoaded, FALSE);
+    _Layout();
     _SetChanged(FALSE);
 }
 
@@ -1129,8 +1156,8 @@ void CSettingsPage::_Apply()
 
 void CSettingsPage::_SetChanged(BOOL fChanged)
 {
-    HWND hwndReset = GetDlgItem(_form.GetWindow(), IDC_RESETSETTINGS);
-    HWND hwndApply = GetDlgItem(_form.GetWindow(), IDC_APPLYSETTINGS);
+    HWND hwndReset = _form.GetResetButton();
+    HWND hwndApply = _form.GetApplyButton();
 
     // Disabling the button that was just clicked would leave us without focus
     if (!fChanged && (GetFocus() == hwndReset || GetFocus() == hwndApply))
@@ -1144,6 +1171,48 @@ void CSettingsPage::_SetChanged(BOOL fChanged)
 
     EnableWindow(hwndReset, fChanged);
     EnableWindow(hwndApply, fChanged);
+}
+
+void CSettingsPage::_Layout()
+{
+    RECT rc;
+    GetClientRect(_hwnd, &rc);
+    HWND hwndForm = _form.GetWindow();
+    const HWND rghwndButtons[] = { _form.GetResetButton(), _form.GetApplyButton() };
+
+    BOOL fBelow = (_cSettings > 0 && rc.right < _MapX(DX_NARROWMAX) && rc.bottom >= _MapY(DY_NARROWMIN));
+    HWND hwndParent = fBelow ? _hwnd : hwndForm;
+    BOOL fChanged = (GetParent(rghwndButtons[0]) != hwndParent);
+    int cxButton = _MapX(DX_BUTTON);
+    int cyButton = _MapY(DY_BUTTON);
+    int yButton = rc.bottom - cyButton;
+    int x = rc.right;
+    for (int i = ARRAYSIZE(rghwndButtons) - 1; i >= 0; i--)
+    {
+        if (fChanged)
+        {
+            SetParent(rghwndButtons[i], hwndParent);
+        }
+        if (fBelow)
+        {
+            x -= cxButton;
+            MoveWindow(rghwndButtons[i], x, yButton, cxButton, cyButton, TRUE);
+            x -= _MapX(DXY_RELATED);
+        }
+    }
+    MoveWindow(hwndForm, 0, 0, rc.right, max(fBelow ? yButton - _MapY(DXY_RELATED) : rc.bottom, 0), TRUE);
+
+    if (fChanged)
+    {
+        // The last ones in the tab order are still the last ones
+        for (int i = 0; i < ARRAYSIZE(rghwndButtons); i++)
+        {
+            SetWindowPos(rghwndButtons[i], HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+
+        // n.b. it doesn't get one if it has the same size as before
+        SendMessage(hwndForm, WM_SIZE, 0, 0);
+    }
 }
 
 // Other versions of the font that the dialog came up with
@@ -1165,6 +1234,7 @@ INT_PTR CSettingsPage::v_DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
     switch (uMsg)
     {
     case WM_INITDIALOG:
+        EnableThemeDialogTexture(hwnd, ETDT_ENABLETAB);
         _CreateFonts();
         if (_form.Create(hwnd, IDD_SETTINGSFORM))
         {
@@ -1195,7 +1265,7 @@ INT_PTR CSettingsPage::v_DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
         return TRUE;
 
     case WM_SIZE:
-        MoveWindow(_form.GetWindow(), 0, 0, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), TRUE);
+        _Layout();
         return TRUE;
 
     case SFM_CHANGED:

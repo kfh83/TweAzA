@@ -68,6 +68,16 @@ BEGIN
         MENUITEM "&Folders",                    IDM_VIEW_LEFTPANE
         MENUITEM "&More Info",                  IDM_VIEW_MOREINFO
         MENUITEM "&Advertisement",              IDM_VIEW_ADVERT
+        POPUP "Arrange &Panes"                  // CFrame::_UpdatePaneMenu changes the text
+        BEGIN
+            MENUITEM "Folders on the &Left",    IDM_PANE_SIDE
+            MENUITEM "Folders on the &Right",   IDM_PANE_SIDE + 1
+            MENUITEM SEPARATOR
+            MENUITEM "More Info on the L&eft",  IDM_PANE_INFO
+            MENUITEM "More Info on the Ri&ght", IDM_PANE_INFO + 1
+            MENUITEM "More Info at the &Top",   IDM_PANE_INFO + 2
+            MENUITEM "More Info at the &Bottom", IDM_PANE_INFO + 3
+        END
         MENUITEM SEPARATOR
         MENUITEM "Men&u Bar",                   IDM_VIEW_MENUBAR
         MENUITEM "Status &Bar",                 IDM_VIEW_STATUSBAR
@@ -1013,6 +1023,21 @@ BEGIN
     IDS_REVIEW_WRITE        "Write a review on windhawk.net"
 END
 
+// Where the panes are, in the menu that the caption of one has and in the View menu
+STRINGTABLE
+BEGIN
+    IDS_PANE_LEFT           "&Left"
+    IDS_PANE_RIGHT          "&Right"
+    IDS_PANE_TOP            "&Top"
+    IDS_PANE_BOTTOM         "&Bottom"
+    IDS_PANE_SIDELEFT       "%s on the &Left"           // Localize: %s is the name of a pane, also below
+    IDS_PANE_SIDERIGHT      "%s on the &Right"
+    IDS_PANE_INFOLEFT       "%s on the L&eft"
+    IDS_PANE_INFORIGHT      "%s on the Ri&ght"
+    IDS_PANE_INFOTOP        "%s at the &Top"
+    IDS_PANE_INFOBOTTOM     "%s at the &Bottom"
+END
+
 // About.  In the credits every line is centered, and the ones with a * are bold.
 STRINGTABLE
 BEGIN
@@ -1084,9 +1109,15 @@ BEGIN
     IDM_VIEW_MODS           "Organize all your installed mods"
     IDM_VIEW_SEARCH         "Search for mods in the Windhawk catalog"
     IDM_VIEW_QUEUE          "Monitor mods waiting to be installed"
-    IDM_VIEW_LEFTPANE       "Show or hide the left pane"
+    IDM_VIEW_LEFTPANE       "Show or hide this pane"
     IDM_VIEW_MOREINFO       "Show or hide More Info of mod"
     IDM_VIEW_ADVERT         "Show or hide the fake ad"
+    IDM_PANE_SIDE           "Move this pane to the left side"
+    IDM_PANE_SIDE + 1       "Move this pane to the right side"
+    IDM_PANE_INFO           "Move this pane to the left of the list"
+    IDM_PANE_INFO + 1       "Move this pane to the right of the list"
+    IDM_PANE_INFO + 2       "Move this pane above the list"
+    IDM_PANE_INFO + 3       "Move this pane below the list"
     IDM_VIEW_MENUBAR        "Show or hide the menu bar. ALT shows it while it is hidden."
     IDM_VIEW_STATUSBAR      "Show or hide the status bar"
     IDM_VIEW_COMPACT        "Use small or large icons in the toolbar"

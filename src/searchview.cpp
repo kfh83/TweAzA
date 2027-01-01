@@ -311,9 +311,9 @@ BOOL CSearchView::v_OnCreate()
     }
     _paneInfo.SetChild(_info.GetWindow());
 
-    _rghwndPane[SP_LEFT]   = _paneSearch.GetWindow();
-    _rghwndPane[SP_TOP]    = _paneList.GetWindow();
-    _rghwndPane[SP_BOTTOM] = _paneInfo.GetWindow();
+    _rghwndPane[SP_SIDE]   = _paneSearch.GetWindow();
+    _rghwndPane[SP_MAIN]    = _paneList.GetWindow();
+    _rghwndPane[SP_INFO] = _paneInfo.GetWindow();
 
     _UpdateInfo();
     return TRUE;
@@ -546,7 +546,7 @@ void CSearchView::ShowMod(LPCTSTR pszId, BOOL fChangelog)
     if (fChangelog)
     {
         // The user may have closed it
-        ShowPane(SP_BOTTOM, TRUE);
+        ShowPane(SP_INFO, TRUE);
         _info.ShowChangelog();
         SendMessage(GetParent(_hwnd), FM_UPDATESTATUS, 0, 0);
     }
@@ -608,7 +608,7 @@ void CSearchView::v_GetStatusText(LPTSTR pszText, int cchText)
 
 void CSearchView::v_SetFocus()
 {
-    SetFocus(IsPaneShown(SP_LEFT) ? GetDlgItem(_form.GetWindow(), IDC_SEARCHTEXT) : _hwndList);
+    SetFocus(IsPaneShown(SP_SIDE) ? GetDlgItem(_form.GetWindow(), IDC_SEARCHTEXT) : _hwndList);
 }
 
 const CATALOGMOD *CSearchView::_GetItem(int iItem)

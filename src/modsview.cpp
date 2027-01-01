@@ -973,9 +973,9 @@ BOOL CModsView::v_OnCreate()
         return FALSE;
     }
 
-    _rghwndPane[SP_LEFT]   = _paneFolders.GetWindow();
-    _rghwndPane[SP_TOP]    = _paneList.GetWindow();
-    _rghwndPane[SP_BOTTOM] = _paneInfo.GetWindow();
+    _rghwndPane[SP_SIDE]   = _paneFolders.GetWindow();
+    _rghwndPane[SP_MAIN]    = _paneList.GetWindow();
+    _rghwndPane[SP_INFO] = _paneInfo.GetWindow();
 
     OnLibraryChanged();
     return TRUE;

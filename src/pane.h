@@ -9,6 +9,10 @@
 
 #include "cwndproc.h"
 
+// Sent to the parent when the user may be about to drag the caption.  wParam = HWND of the
+// pane, lParam = where the mouse is in it.
+#define PM_CAPTIONDOWN      (WM_APP + 100)
+
 class CPane : public CImpWndProc
 {
 public:

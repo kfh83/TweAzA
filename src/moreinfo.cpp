@@ -21,6 +21,12 @@
 #define CX_BUTTONGAP        6
 #define CXY_PAGEMARGIN      3       // around a page, in addition to what the tabs leave free
 
+// Next to the list there is not much room for a line, but for a lot of them
+#define CX_TALLMAX          480
+#define CY_TALLMIN          380
+#define CY_LINEGAP          3
+#define CDESCRIPTIONLINES   4
+
 // Don't download anything for the mods that somebody only passes on the way to
 // another one
 #define IDT_SOURCE          1
@@ -204,7 +210,7 @@ BOOL CMoreInfo::_OnCreate()
     }
 
     // SetMod shows it, once there is a mod
-    _hwndTabs = CreateControl(WC_TABCONTROL, WS_TABSTOP | WS_CLIPSIBLINGS,
+    _hwndTabs = CreateControl(WC_TABCONTROL, WS_TABSTOP | WS_CLIPSIBLINGS | TCS_MULTILINE,
                               0, _hwnd, IDC_TABS);
     if (!_hwndTabs || !_readme.Create(_hwnd))
     {
@@ -291,9 +297,75 @@ LPCTSTR CMoreInfo::_GetFact(int iFact, LPTSTR pszLabel, int cchLabel)
     return rgFacts[iFact].psz;
 }
 
+BOOL CMoreInfo::_IsTall()
+{
+    RECT rc;
+    GetClientRect(_hwnd, &rc);
+    return rc.right < ScaleX(CX_TALLMAX) && rc.bottom >= ScaleX(CY_TALLMIN);
+}
+
+void CMoreInfo::_GetHeader(HDC hdc, HEADERLAYOUT *phl)
+{
+    int cxyMargin = ScaleX(CXY_MARGIN);
+    int cxButton = ScaleX(CX_BUTTON);
+    int cyButton = ScaleX(CY_BUTTON);
+    int cxGap = ScaleX(CX_BUTTONGAP);
+
+    RECT rc;
+    GetClientRect(_hwnd, &rc);
+    phl->fTall = _IsTall();
+    SetRect(&phl->rcTitle, cxyMargin, cxyMargin, rc.right - cxyMargin, cxyMargin + ScaleX(CY_HEADER));
+    if (!phl->fTall)
+    {
+        // The buttons are in the middle of the three lines, which puts their text on the same
+        // line as the description
+        phl->ptInstall.x = rc.right - cxyMargin - cxButton;
+        phl->ptInstall.y = cxyMargin + (ScaleX(CY_HEADER) + ScaleX(CY_FACTS) - cyButton) / 2;
+        phl->ptQueue.x   = phl->ptInstall.x - cxGap - cxButton;
+        phl->ptQueue.y   = phl->ptInstall.y;
+        if (_hwndInstall)
+        {
+            phl->rcTitle.right = phl->ptQueue.x - cxyMargin;
+        }
+        phl->rcDescription = phl->rcTitle;
+        phl->yFacts = phl->rcTitle.bottom;
+        phl->cyFact = ScaleX(CY_FACTS);
+        phl->yTabs  = phl->yFacts + phl->cyFact + cxyMargin;
+        return;
+    }
+
+    TEXTMETRIC tm;
+    HFONT hfontOld = SelectFont(hdc, g_hfontUI);
+    GetTextMetrics(hdc, &tm);
+    phl->rcTitle.bottom = phl->rcTitle.top + tm.tmHeight;
+    int y = phl->rcTitle.bottom + ScaleX(CY_LINEGAP);
+
+    // These come first, so that they stay in the same place for every mod
+    phl->ptQueue.x   = cxyMargin;
+    phl->ptInstall.x = cxyMargin + cxButton + cxGap;
+    phl->ptQueue.y   = phl->ptInstall.y = y + ScaleX(CY_LINEGAP);
+    if (_hwndInstall)
+    {
+        y = phl->ptQueue.y + cyButton + cxyMargin;
+    }
+
+    RECT rcText = { 0, 0, rc.right - 2 * cxyMargin, 0 };
+    if (_szDescription[0])
+    {
+        DrawText(hdc, _szDescription, -1, &rcText, DT_CALCRECT | DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+    }
+    SetRect(&phl->rcDescription, cxyMargin, y, rc.right - cxyMargin,
+            y + min(rcText.bottom, CDESCRIPTIONLINES * tm.tmHeight));
+
+    phl->yFacts = phl->rcDescription.bottom + ScaleX(CY_LINEGAP);
+    phl->cyFact = tm.tmHeight + ScaleX(CY_LINEGAP);
+    phl->yTabs  = phl->yFacts + FACT_MAX * phl->cyFact + cxyMargin;
+    SelectFont(hdc, hfontOld);
+}
+
 // returns:
 //      FALSE if the last one doesn't fit
-BOOL CMoreInfo::_GetFactRects(HDC hdc, RECT *prgrcLabel, RECT *prgrcValue)
+BOOL CMoreInfo::_GetFactRects(HDC hdc, const HEADERLAYOUT *phl, RECT *prgrcLabel, RECT *prgrcValue)
 {
     int cxyMargin = ScaleX(CXY_MARGIN);
 
@@ -301,6 +373,7 @@ BOOL CMoreInfo::_GetFactRects(HDC hdc, RECT *prgrcLabel, RECT *prgrcValue)
     GetClientRect(_hwnd, &rc);
     int xRight = rc.right - cxyMargin;
     int x = cxyMargin;
+    int y = phl->yFacts;
 
     HFONT hfontOld = SelectFont(hdc, _hfontBold);
     for (int i = 0; i < FACT_MAX; i++)
@@ -314,14 +387,19 @@ BOOL CMoreInfo::_GetFactRects(HDC hdc, RECT *prgrcLabel, RECT *prgrcValue)
         SelectFont(hdc, g_hfontUI);
         GetTextExtentPoint32(hdc, pszValue, lstrlen(pszValue), &sizValue);
 
-        if (i > 0)
+        if (i > 0 && phl->fTall)
+        {
+            x = cxyMargin;
+            y += phl->cyFact;
+        }
+        else if (i > 0)
         {
             x += ScaleX(CX_FACTGAP);
         }
         prgrcLabel[i].left   = min(x, xRight);
         prgrcLabel[i].right  = min(x + sizLabel.cx, xRight);
-        prgrcLabel[i].top    = cxyMargin + ScaleX(CY_HEADER);
-        prgrcLabel[i].bottom = prgrcLabel[i].top + ScaleX(CY_FACTS);
+        prgrcLabel[i].top    = y;
+        prgrcLabel[i].bottom = y + phl->cyFact;
 
         x += sizLabel.cx + ScaleX(CX_LABELGAP);
         prgrcValue[i] = prgrcLabel[i];
@@ -345,9 +423,11 @@ void CMoreInfo::_UpdateTip()
     HDC hdc = _pmod ? GetDC(_hwnd) : NULL;
     if (hdc)
     {
+        HEADERLAYOUT hl;
         RECT rgrcLabel[FACT_MAX];
         RECT rgrcValue[FACT_MAX];
-        if (!_GetFactRects(hdc, rgrcLabel, rgrcValue))
+        _GetHeader(hdc, &hl);
+        if (!_GetFactRects(hdc, &hl, rgrcLabel, rgrcValue))
         {
             UnionRect(&ti.rect, &rgrcLabel[FACT_PROCESSES], &rgrcValue[FACT_PROCESSES]);
             ti.lpszText = (LPTSTR)_pmod->pszProcesses;
@@ -396,8 +476,12 @@ void CMoreInfo::SetMod(const MODINFO *pmod)
 
     // n.b. _SetHeader doesn't notice if this is only another version
     InvalidateRect(_hwnd, NULL, TRUE);
-    _UpdateTip();
     _SetHeader(pmod->pszTitle, pmod->pszDescription);
+    _UpdateTip();
+    if (_IsTall())
+    {
+        _Layout();      // where the tabs are depends on the description
+    }
     ShowWindow(_hwndTabs, SW_SHOW);
     _InitSource();
     for (int i = 0; i < WEB_MAX; i++)
@@ -707,11 +791,20 @@ void CMoreInfo::_Layout()
     RECT rc;
     GetClientRect(_hwnd, &rc);
 
+    HDC hdc = GetDC(_hwnd);
+    if (!hdc)
+    {
+        return;
+    }
+    HEADERLAYOUT hl;
+    _GetHeader(hdc, &hl);
+    ReleaseDC(_hwnd, hdc);
+
     // Everything in the header ends in an ellipsis that depends on the width
     RECT rcHeader = rc;
     if (_pmod)
     {
-        rcHeader.bottom = rcHeader.top + ScaleX(CY_HEADER) + ScaleX(CY_FACTS) + 2 * cxyMargin;
+        rcHeader.bottom = hl.yTabs;
     }
     InvalidateRect(_hwnd, &rcHeader, TRUE);
     _UpdateTip();
@@ -720,18 +813,12 @@ void CMoreInfo::_Layout()
     {
         int cx = ScaleX(CX_BUTTON);
         int cy = ScaleX(CY_BUTTON);
-        int x = rc.right - cxyMargin - cx;
-
-        // In the middle of the three lines, which puts their text on the same
-        // line as the description
-        int y = cxyMargin + (ScaleX(CY_HEADER) + ScaleX(CY_FACTS) - cy) / 2;
-
-        MoveWindow(_hwndInstall, x, y, cx, cy, TRUE);
-        MoveWindow(_hwndQueue, x - ScaleX(CX_BUTTONGAP) - cx, y, cx, cy, TRUE);
+        MoveWindow(_hwndInstall, hl.ptInstall.x, hl.ptInstall.y, cx, cy, TRUE);
+        MoveWindow(_hwndQueue, hl.ptQueue.x, hl.ptQueue.y, cx, cy, TRUE);
     }
 
     InflateRect(&rc, -cxyMargin, -cxyMargin);
-    rc.top += ScaleX(CY_HEADER) + ScaleX(CY_FACTS) + cxyMargin;
+    rc.top = hl.yTabs;
     SetWindowRect(_hwndTabs, &rc);
     _SizePage();
 }
@@ -753,46 +840,39 @@ void CMoreInfo::_OnPaint()
     {
         if (_szTitle[0])
         {
-            int cxyMargin = ScaleX(CXY_MARGIN);
-
-            RECT rc;
-            GetClientRect(_hwnd, &rc);
-            rc.left   = cxyMargin;
-            rc.top    = cxyMargin;
-            rc.right -= cxyMargin;
-            rc.bottom = rc.top + ScaleX(CY_HEADER);
-            if (_hwndInstall)
-            {
-                rc.right -= ScaleX(2 * CX_BUTTON + CX_BUTTONGAP) + cxyMargin;
-            }
+            HEADERLAYOUT hl;
+            _GetHeader(hdc, &hl);
 
             const DWORD dwFormat = DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS;
             int iBkModeOld = SetBkMode(hdc, TRANSPARENT);
             COLORREF clrOld = SetTextColor(hdc, g_skin.GetColor(SKC_PANETEXT));
 
             HFONT hfontOld = SelectFont(hdc, _hfontBold);
-            DrawText(hdc, _szTitle, -1, &rc, dwFormat | DT_TOP);
+            DrawText(hdc, _szTitle, -1, &hl.rcTitle, dwFormat | DT_TOP);
             SelectFont(hdc, g_hfontUI);
             if (!_pmod)
             {
                 // Starts on the same line as the one for a mod, and gets the place of
                 // the tabs.  DT_EDITCONTROL leaves out a line that is only partly there.
+                RECT rc = hl.rcTitle;
                 RECT rcClient;
                 GetClientRect(_hwnd, &rcClient);
                 TEXTMETRIC tm;
                 GetTextMetrics(hdc, &tm);
+                rc.bottom = rc.top + ScaleX(CY_HEADER);
                 rc.top    = rc.bottom - tm.tmHeight;
-                rc.bottom = max(rc.bottom, rcClient.bottom - cxyMargin);
+                rc.bottom = max(rc.bottom, rcClient.bottom - ScaleX(CXY_MARGIN));
                 DrawText(hdc, _szDescription, -1, &rc,
                          DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL | DT_END_ELLIPSIS);
             }
             else
             {
-                DrawText(hdc, _szDescription, -1, &rc, dwFormat | DT_BOTTOM);
+                DrawText(hdc, _szDescription, -1, &hl.rcDescription,
+                         hl.fTall ? DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_END_ELLIPSIS : dwFormat | DT_BOTTOM);
 
                 RECT rgrcLabel[FACT_MAX];
                 RECT rgrcValue[FACT_MAX];
-                _GetFactRects(hdc, rgrcLabel, rgrcValue);
+                _GetFactRects(hdc, &hl, rgrcLabel, rgrcValue);
                 for (int i = 0; i < FACT_MAX; i++)
                 {
                     TCHAR szLabel[40];

@@ -140,7 +140,7 @@ static const struct
     int             ctd;
     UINT            idsTitle;       // for the title bar
     LPCTSTR         pszHideLeft;    // options for the panes that the user can close, or
-    LPCTSTR         pszHideInfo;    // NULL.  SP_LEFT and SP_BOTTOM.
+    LPCTSTR         pszHideInfo;    // NULL.  SP_SIDE and SP_INFO.
 } c_rgViewTools[] =
 {
     { c_rgtdNews,       ARRAYSIZE(c_rgtdNews),      IDS_NEWS },
@@ -1524,7 +1524,7 @@ void CFrame::_SizeQuickSearch()
 
     int cx = rc.right - rc.left - _GetToolbarWidth(_hwndPlaces) - rbbi.cxHeader - ScaleX(CX_BANDBORDERS);
     BOOL fHidden = (rbbi.fStyle & RBBS_HIDDEN) != 0;
-    BOOL fHide = (_iView == VIEW_SEARCH && _viewSearch.IsPaneShown(SP_LEFT)) ||
+    BOOL fHide = (_iView == VIEW_SEARCH && _viewSearch.IsPaneShown(SP_SIDE)) ||
                  (cx < ScaleX(CX_QUICKSEARCHMIN) && GetFocus() != _hwndQuickSearch &&
                   GetWindowTextLength(_hwndQuickSearch) == 0);
 
@@ -1607,8 +1607,8 @@ void CFrame::_Layout()
 //      name of the option, or NULL if there is nothing to remember about the pane
 LPCTSTR CFrame::s_GetPaneOption(int iView, int iPane)
 {
-    return (iPane == SP_LEFT) ? c_rgViewTools[iView].pszHideLeft :
-           (iPane == SP_BOTTOM) ? c_rgViewTools[iView].pszHideInfo : NULL;
+    return (iPane == SP_SIDE) ? c_rgViewTools[iView].pszHideLeft :
+           (iPane == SP_INFO) ? c_rgViewTools[iView].pszHideInfo : NULL;
 }
 
 // The way that the user has left them the last time.  n.b. the views know about SP_AD
@@ -1650,6 +1650,51 @@ void CFrame::_TogglePane(int iPane)
     }
 }
 
+// The commands that move the panes.  They have another name in every view.
+void CFrame::_UpdatePaneMenu(HMENU hmenu)
+{
+    static const struct
+    {
+        int     iPane;
+        UINT    idCmd;
+        int     cSides;
+    } c_rgPanes[] =
+    {
+        { SP_SIDE, IDM_PANE_SIDE, PS_TOP },
+        { SP_INFO, IDM_PANE_INFO, PS_MAX },
+    };
+
+    CSplitView *pView = _rgpView[_iView];
+    for (int i = 0; i < ARRAYSIZE(c_rgPanes); i++)
+    {
+        int iPane = c_rgPanes[i].iPane;
+        UINT idFirst = c_rgPanes[i].idCmd;
+        TCHAR szPane[40];
+        LoadString(g_hinst, (iPane == SP_INFO) ? ((_iView == VIEW_QUEUE) ? IDS_FINISHED : IDS_MOREINFO) :
+                            (_iView == VIEW_SEARCH) ? IDS_SEARCHFIELD : IDS_FOLDERS,
+                   szPane, ARRAYSIZE(szPane));
+        for (int iSide = 0; iSide < c_rgPanes[i].cSides; iSide++)
+        {
+            TCHAR szFormat[40];
+            TCHAR szText[80];
+            LoadString(g_hinst, IDS_PANE_SIDELEFT + idFirst + iSide - IDM_PANE_SIDE, szFormat, ARRAYSIZE(szFormat));
+            wnsprintf(szText, ARRAYSIZE(szText), szFormat, szPane);
+
+            MENUITEMINFO mii = { 0 };
+            mii.cbSize     = sizeof(mii);
+            mii.fMask      = MIIM_STRING | MIIM_STATE;
+            mii.fState     = pView->IsPaneVisible(iPane) ? MFS_ENABLED : MFS_GRAYED;
+            mii.dwTypeData = szText;
+            SetMenuItemInfo(hmenu, idFirst + iSide, FALSE, &mii);
+        }
+        if (pView->HasPane(iPane))
+        {
+            CheckMenuRadioItem(hmenu, idFirst, idFirst + c_rgPanes[i].cSides - 1,
+                               idFirst + pView->GetPaneSide(iPane), MF_BYCOMMAND);
+        }
+    }
+}
+
 void CFrame::_ToggleStatusBar()
 {
     BOOL fShow = !(GetWindowStyle(_hwndStatus) & WS_VISIBLE);
@@ -1670,8 +1715,8 @@ void CFrame::_UpdateButtons()
     CSplitView *pView = _rgpView[_iView];
 
     // These fail harmlessly if the current toolbar doesn't have the button
-    SendMessage(_hwndTools, TB_CHECKBUTTON, IDM_VIEW_LEFTPANE, pView->IsPaneVisible(SP_LEFT));
-    SendMessage(_hwndTools, TB_CHECKBUTTON, IDM_VIEW_MOREINFO, pView->IsPaneVisible(SP_BOTTOM));
+    SendMessage(_hwndTools, TB_CHECKBUTTON, IDM_VIEW_LEFTPANE, pView->IsPaneVisible(SP_SIDE));
+    SendMessage(_hwndTools, TB_CHECKBUTTON, IDM_VIEW_MOREINFO, pView->IsPaneVisible(SP_INFO));
     SendMessage(_hwndTools, TB_ENABLEBUTTON, IDM_QUEUE_START, g_queue.CanStart());
     SendMessage(_hwndTools, TB_ENABLEBUTTON, IDM_QUEUE_STOP, g_queue.GetStartedCount() > 0);
     SendMessage(_hwndTools, TB_ENABLEBUTTON, IDM_TOOLS_UPDATEALL, _viewMods.GetUpdateCount() > 0);
@@ -1777,7 +1822,7 @@ void CFrame::_OnCommand(UINT idCmd)
         }
         _viewSearch.SetSearchText(TEXT(""));
         _SetView(VIEW_SEARCH);
-        if (_viewSearch.IsPaneShown(SP_LEFT))
+        if (_viewSearch.IsPaneShown(SP_SIDE))
         {
             _viewSearch.v_SetFocus();
         }
@@ -1808,11 +1853,23 @@ void CFrame::_OnCommand(UINT idCmd)
         break;
 
     case IDM_VIEW_LEFTPANE:
-        _TogglePane(SP_LEFT);
+        _TogglePane(SP_SIDE);
         break;
 
     case IDM_VIEW_MOREINFO:
-        _TogglePane(SP_BOTTOM);
+        _TogglePane(SP_INFO);
+        break;
+
+    case IDM_PANE_SIDE + PS_LEFT:
+    case IDM_PANE_SIDE + PS_RIGHT:
+        _rgpView[_iView]->MovePane(SP_SIDE, idCmd - IDM_PANE_SIDE);
+        break;
+
+    case IDM_PANE_INFO + PS_LEFT:
+    case IDM_PANE_INFO + PS_RIGHT:
+    case IDM_PANE_INFO + PS_TOP:
+    case IDM_PANE_INFO + PS_BOTTOM:
+        _rgpView[_iView]->MovePane(SP_INFO, idCmd - IDM_PANE_INFO);
         break;
 
     case IDM_VIEW_COLUMNS:
@@ -1962,12 +2019,13 @@ void CFrame::_OnInitMenuPopup(HMENU hmenu)
     CSplitView *pView = _rgpView[_iView];
 
     // n.b. these do nothing for ids that are not in this popup
+    _UpdatePaneMenu(hmenu);
     CheckMenuRadioItem(hmenu, IDM_VIEW_NEWS, IDM_VIEW_QUEUE, IDM_VIEW_NEWS + _iView, MF_BYCOMMAND);
     EnableMenuItem(hmenu, IDM_VIEW_COLUMNS, pView->v_GetList() ? MF_ENABLED : MF_GRAYED);
 
-    // News and Queue don't have a left pane, and the finished items of the last one
+    // News and Queue don't have a side pane, and the finished items of the last one
     // can't be closed
-    BOOL fHasPanes = pView->HasPane(SP_LEFT);
+    BOOL fHasPanes = pView->HasPane(SP_SIDE);
     TCHAR szText[80];
     LoadString(g_hinst, (_iView == VIEW_SEARCH) ? IDS_SEARCHFIELD : IDS_FOLDERS,
                szText, ARRAYSIZE(szText));
@@ -1976,13 +2034,13 @@ void CFrame::_OnInitMenuPopup(HMENU hmenu)
     mii.cbSize     = sizeof(mii);
     mii.fMask      = MIIM_STRING | MIIM_STATE;
     mii.fState     = (fHasPanes ? MFS_ENABLED : MFS_GRAYED) |
-                     (pView->IsPaneVisible(SP_LEFT) ? MFS_CHECKED : MFS_UNCHECKED);
+                     (pView->IsPaneVisible(SP_SIDE) ? MFS_CHECKED : MFS_UNCHECKED);
     mii.dwTypeData = szText;
     SetMenuItemInfo(hmenu, IDM_VIEW_LEFTPANE, FALSE, &mii);
 
     mii.fMask  = MIIM_STATE;
     mii.fState = (fHasPanes ? MFS_ENABLED : MFS_GRAYED) |
-                 ((fHasPanes && pView->IsPaneVisible(SP_BOTTOM)) ? MFS_CHECKED : MFS_UNCHECKED);
+                 ((fHasPanes && pView->IsPaneVisible(SP_INFO)) ? MFS_CHECKED : MFS_UNCHECKED);
     SetMenuItemInfo(hmenu, IDM_VIEW_MOREINFO, FALSE, &mii);
 
     CheckMenuItem(hmenu, IDM_MOD_HOLD,

@@ -416,6 +416,16 @@
 #define IDS_REVIEW_HELPFUL          414
 #define IDS_REVIEW_HELPFULONE       415
 #define IDS_REVIEW_WRITE            416
+#define IDS_PANE_LEFT               418
+#define IDS_PANE_RIGHT              419
+#define IDS_PANE_TOP                420
+#define IDS_PANE_BOTTOM             421
+#define IDS_PANE_SIDELEFT           422     // same order as the IDM_PANE_* values
+#define IDS_PANE_SIDERIGHT          423
+#define IDS_PANE_INFOLEFT           424
+#define IDS_PANE_INFORIGHT          425
+#define IDS_PANE_INFOTOP            426
+#define IDS_PANE_INFOBOTTOM         427
 
 //---------------------------------------------------------------------------
 // Controls
@@ -597,6 +607,11 @@
 #define IDM_PACK_INSTALL            1080
 #define IDM_PACK_EXPORT             1081
 #define IDM_PACK_IMPORT             1082
+
+// Each of these plus one of the PS_* values.  The first one only has two of them.
+#define IDM_PANE_SIDE               1084
+#define IDM_PANE_INFO               1086
+#define IDM_PANE_LAST               1089
 
 // One for every modpack, in the shortcut menu for a mod.  These have no string.
 #define IDM_PACK_FIRST              1100

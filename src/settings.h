@@ -14,12 +14,18 @@
 
 // What is known about the text of a row already.  Measuring it takes a while, and the form
 // does that for every step while the frame is being sized.
+typedef struct tagTEXTHEIGHT
+{
+    int     cxMin;                  // it is as high as cy if there is that much room for it
+    int     cxMax;                  // 0 if nobody knows yet
+    int     cy;
+} TEXTHEIGHT;
+
 typedef struct tagROWTEXT
 {
-    int     cxMin;                  // the description is as high as cyDescription if there is
-    int     cxMax;                  // that much room for it, 0 if nobody knows yet
-    int     cyDescription;
-    int     cxCombo;                // ditto
+    TEXTHEIGHT  thName;
+    TEXTHEIGHT  thDescription;
+    int         cxCombo;            // 0 if nobody knows yet
 } ROWTEXT;
 
 //
@@ -40,6 +46,10 @@ public:
 
     // For the names and for the descriptions.  Still belong to the caller.
     void SetFonts(HFONT hfontBold, HFONT hfontSmall) { _hfontBold = hfontBold; _hfontSmall = hfontSmall; }
+
+    // Reset and Apply.  If the page takes them out of the form, the rows get their place.
+    HWND GetResetButton() const { return _hwndReset; }
+    HWND GetApplyButton() const { return _hwndApply; }
 
     // Changes the values that the user can change, the others stay the same
     void GetValues(SETTINGVALUE *psv);
@@ -71,6 +81,8 @@ protected:
     const MODSETTING *_pSettings;
     int         _cSettings;
     ROWTEXT     *_prgText;          // one for every setting, may be NULL
+    HWND        _hwndReset;
+    HWND        _hwndApply;
     int         _yPos;              // scroll position in pixels
     int         _iWheelDelta;       // leftover from the last WM_MOUSEWHEEL
     BOOL        _fLoading;          // ignore change notifications
@@ -116,6 +128,7 @@ protected:
     BOOL _CheckValues(const SETTINGVALUE *psv);
     void _Apply();
     void _SetChanged(BOOL fChanged);
+    void _Layout();
     void _CreateFonts();
 
     CSettingsForm       _form;

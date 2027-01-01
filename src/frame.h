@@ -176,6 +176,7 @@ protected:
     static LPCTSTR s_GetPaneOption(int iView, int iPane);
     void _LoadPanes();
     void _TogglePane(int iPane);
+    void _UpdatePaneMenu(HMENU hmenu);
     void _ToggleStatusBar();
     void _UpdateButtons();
     void _QuickSearch();

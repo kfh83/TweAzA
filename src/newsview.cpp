@@ -115,7 +115,7 @@ BOOL CNewsView::v_OnCreate()
     }
     _pane.SetChild(_page.GetWindow());
     ShowWindow(_page.GetWindow(), SW_SHOW);
-    _rghwndPane[SP_TOP] = _pane.GetWindow();
+    _rghwndPane[SP_MAIN] = _pane.GetWindow();
     return TRUE;
 }
 

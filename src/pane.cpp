@@ -327,6 +327,10 @@ LRESULT CPane::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             SetCapture(hwnd);
             _InvalidateCloseButton();
         }
+        else if (pt.y < _cyCaption)
+        {
+            SendMessage(GetParent(hwnd), PM_CAPTIONDOWN, (WPARAM)hwnd, lParam);
+        }
         return 0;
 
     case WM_LBUTTONUP:

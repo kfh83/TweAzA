@@ -136,8 +136,8 @@ BOOL CQueueView::v_OnCreate()
 
     _paneQueue.SetChild(_hwndQueue);
     _paneFinished.SetChild(_hwndFinished);
-    _rghwndPane[SP_TOP]    = _paneQueue.GetWindow();
-    _rghwndPane[SP_BOTTOM] = _paneFinished.GetWindow();
+    _rghwndPane[SP_MAIN]    = _paneQueue.GetWindow();
+    _rghwndPane[SP_INFO] = _paneFinished.GetWindow();
 
     OnQueueChanged();
     return TRUE;

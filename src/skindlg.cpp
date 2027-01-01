@@ -357,14 +357,16 @@ static BOOL _OnFrameMessage(SKINDIALOG *psd, UINT uMsg, WPARAM wParam, LPARAM lP
 // Everything in the row of tabs that isn't a tab
 static void _DrawTabRow(HWND hwndTabs, HDC hdc)
 {
+    // n.b. there can be more than one of them, and then the last tab isn't always the lowest
     RECT rcRow;
     GetClientRect(hwndTabs, &rcRow);
+    rcRow.bottom = 0;
     int iSaved = SaveDC(hdc);
     for (int i = TabCtrl_GetItemCount(hwndTabs) - 1; i >= 0; i--)
     {
         RECT rc;
         TabCtrl_GetItemRect(hwndTabs, i, &rc);
-        rcRow.bottom = rc.bottom;
+        rcRow.bottom = max(rcRow.bottom, rc.bottom);
         if (i == TabCtrl_GetCurSel(hwndTabs))
         {
             // This one is a bit larger than the others
