@@ -1,0 +1,24 @@
+This skin is the default theme of Ares Galaxy, "Base Skin" version 2.0.2 from
+November 9, 2007, made by the Ares Dev Team.
+
+    http://aresgalaxy.sourceforge.net
+    https://sourceforge.net/projects/aresgalaxy/
+
+Ares Galaxy is published there under the GNU General Public License, version 2. The
+theme itself doesn't name a license. This skin is distributed under the same one as
+the program that it comes from, and without any warranty. The license is in
+GPL-2.0.txt. It is only for this skin, not for TweAzA.
+
+This is not an official skin, and TweAzA has nothing to do with Ares Galaxy.
+
+Changes, made for TweAzA on December 31, 2026:
+
+- frame.bmp, tabs.bmp, toolbar.bmp and header.bmp are mainbitmap.bmp, tabsBitmap.bmp,
+  buttonsbitmap.bmp and listviewbitmap.bmp. They have other names, and the Ares logo in
+  frame.bmp has been painted over.
+- The lower part of frame.bmp is new. It is a close button without the other two next to
+  it, made of pieces from the ones above, for dialogs.
+- status.bmp is a strip from mplayer.bmp, 5 pixels wide and 30 high.
+- skin.ini has the positions and colors from prefs.txt, in the format of TweAzA. Some
+  of the colors are new.
+- Everything else from the theme was left out.

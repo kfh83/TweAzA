@@ -1,0 +1,1175 @@
+//---------------------------------------------------------------------------
+// Menus, dialogs, strings and version info for TweAzA
+//---------------------------------------------------------------------------
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+#pragma code_page(65001)
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+// The application icon must stay first.  Every file has 16, 24, 32 and 48
+// pixel images.
+//
+// WARNING!  All of the others are from the Crystal Project and have another license
+// than the rest of the program.  See icons\Changes.txt, and add your own changes there.
+//
+
+IDI_MAINAPP             ICON                    "icons\\app.ico"
+IDI_MYWINDHAWK          ICON                    "icons\\mywindhawk.ico"
+IDI_MOD                 ICON                    "icons\\mod.ico"
+IDI_SEARCH              ICON                    "icons\\search.ico"
+IDI_QUEUE               ICON                    "icons\\queue.ico"
+IDI_NEWMOD              ICON                    "icons\\newmod.ico"
+IDI_EDIT                ICON                    "icons\\edit.ico"
+IDI_REMOVE              ICON                    "icons\\remove.ico"
+IDI_FOLDER              ICON                    "icons\\folder.ico"
+IDI_FOLDEROPEN          ICON                    "icons\\folderopen.ico"
+IDI_INFO                ICON                    "icons\\info.ico"
+IDI_UPDATE              ICON                    "icons\\update.ico"
+IDI_NEWSEARCH           ICON                    "icons\\newsearch.ico"
+IDI_SEARCHFIELD         ICON                    "icons\\searchfield.ico"
+IDI_ADDTOQUEUE          ICON                    "icons\\addtoqueue.ico"
+IDI_INSTALL             ICON                    "icons\\install.ico"
+IDI_START               ICON                    "icons\\start.ico"
+IDI_STOP                ICON                    "icons\\stop.ico"
+IDI_MOVEUP              ICON                    "icons\\moveup.ico"
+IDI_MOVEDOWN            ICON                    "icons\\movedown.ico"
+IDI_RETRY               ICON                    "icons\\retry.ico"
+IDI_CLEAR               ICON                    "icons\\clear.ico"
+IDI_NEWPACK             ICON                    "icons\\newpack.ico"
+IDI_STAR                ICON                    "icons\\star.ico"
+IDI_STARHALF            ICON                    "icons\\starhalf.ico"
+IDI_STAREMPTY           ICON                    "icons\\starempty.ico"
+IDI_COMPILE             ICON                    "icons\\compile.ico"
+IDI_NEWS                ICON                    "icons\\news.ico"
+IDI_REFRESH             ICON                    "icons\\refresh.ico"
+IDI_FORK                ICON                    "icons\\fork.ico"
+IDI_ALERTUPDATES        ICON                    "icons\\alertupdates.ico"
+IDI_ALERTDONE           ICON                    "icons\\alertdone.ico"
+IDI_ALERTFAILED         ICON                    "icons\\alertfailed.ico"
+IDI_NOTCONNECTED        ICON                    "icons\\notconnected.ico"
+IDI_CONNECTING          ICON                    "icons\\connecting.ico"
+IDI_CONNECTED           ICON                    "icons\\connected.ico"
+IDI_NOCONNECTION        ICON                    "icons\\noconnection.ico"
+IDI_READY               ICON                    "icons\\ready.ico"
+IDI_NOTREADY            ICON                    "icons\\notready.ico"
+
+// The picture in About, this one is water and has the credits on top of it.  336 x 190
+// pixels go with the layout of the dialog.
+IDB_ABOUT               BITMAP                  "about.bmp"
+
+// Backgrounds of the alerts, with the frame: yellow, green and red.  233 x 80 pixels
+// go with the layout in alert.cpp.
+IDB_ALERTUPDATES        BITMAP                  "alertupdates.bmp"
+IDB_ALERTDONE           BITMAP                  "alertdone.bmp"
+IDB_ALERTFAILED         BITMAP                  "alertfailed.bmp"
+
+// The picture in the Advertisement pane, which is as high as this one.  The pane is
+// 196 pixels wide in My TweAzA and 236 in Search, until the user changes that.
+IDB_ADVERT              BITMAP                  "advert.bmp"
+
+// What New Mod starts with.  Editor_NewMod knows the id that is in there.
+IDR_NEWMOD              RCDATA                  "newmod.wh.cpp"
+
+// For the License button in About: our own, the one for the code that shows the
+// readmes, and the ones for the icons
+IDR_LICENSE             RCDATA                  "..\\LICENSE"
+IDR_LICENSEMD4C         RCDATA                  "md4c\\LICENSE.md"
+IDR_ICONSNOTICE         RCDATA                  "icons\\Crystal Project.txt"
+IDR_ICONSCHANGES        RCDATA                  "icons\\Changes.txt"
+IDR_ICONSLICENSE        RCDATA                  "icons\\LGPL-2.1.txt"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAINMENU MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&New Mod\tCtrl+N",            IDM_FILE_NEWMOD
+        MENUITEM "&Install from Files...\tCtrl+O", IDM_FILE_INSTALL
+        MENUITEM "New &Search\tCtrl+F",         IDM_FILE_NEWSEARCH
+        MENUITEM SEPARATOR
+        MENUITEM "C&lose",                      IDM_FILE_CLOSE
+        MENUITEM "E&xit",                       IDM_FILE_EXIT
+    END
+    POPUP "&View"
+    BEGIN
+        MENUITEM "&News\tCtrl+1",               IDM_VIEW_NEWS
+        MENUITEM "My &TweAzA\tCtrl+2",          IDM_VIEW_MODS
+        MENUITEM "&Search\tCtrl+3",             IDM_VIEW_SEARCH
+        MENUITEM "&Queue\tCtrl+4",              IDM_VIEW_QUEUE
+        MENUITEM SEPARATOR
+        MENUITEM "&Folders",                    IDM_VIEW_LEFTPANE
+        MENUITEM "&More Info",                  IDM_VIEW_MOREINFO
+        MENUITEM "&Advertisement",              IDM_VIEW_ADVERT
+        MENUITEM SEPARATOR
+        MENUITEM "Men&u Bar",                   IDM_VIEW_MENUBAR
+        MENUITEM "Status &Bar",                 IDM_VIEW_STATUSBAR
+        MENUITEM "Compact &Icons",              IDM_VIEW_COMPACT
+        MENUITEM SEPARATOR
+        MENUITEM "Choose &Columns...",          IDM_VIEW_COLUMNS
+        MENUITEM "&Refresh\tF5",                IDM_VIEW_REFRESH
+    END
+    POPUP "&Mod"
+    BEGIN
+        MENUITEM "E&nable or Disable",          IDM_MOD_TOGGLE
+        MENUITEM SEPARATOR
+        MENUITEM "&Edit",                       IDM_MOD_EDIT
+        MENUITEM "&Fork",                       IDM_MOD_FORK
+        MENUITEM "&Compile\tCtrl+B",            IDM_MOD_COMPILE
+        MENUITEM "&Update",                     IDM_MOD_UPDATE
+        MENUITEM "&Hold at This Version",       IDM_MOD_HOLD
+        MENUITEM "&Remove",                     IDM_MOD_REMOVE
+        MENUITEM SEPARATOR
+        MENUITEM "&Add to Queue",               IDM_MOD_QUEUE
+        MENUITEM "&Install Now",                IDM_MOD_INSTALL
+        MENUITEM "Install Other &Version...",   IDM_MOD_VERSIONS
+        MENUITEM SEPARATOR
+        POPUP "Mod&packs"
+        BEGIN
+            MENUITEM "&New Modpack...",         IDM_PACK_NEW
+            MENUITEM "I&mport...",              IDM_PACK_IMPORT
+            MENUITEM SEPARATOR
+            MENUITEM "Turn &On",                IDM_PACK_ENABLE
+            MENUITEM "Turn O&ff",               IDM_PACK_DISABLE
+            MENUITEM "&Use Only This",          IDM_PACK_ENABLEONLY
+            MENUITEM SEPARATOR
+            MENUITEM "U&pdate Modpack",         IDM_PACK_UPDATE
+            MENUITEM "&Restore Settings...",    IDM_PACK_RESTORE
+            MENUITEM "&Install Missing Mods...", IDM_PACK_INSTALL
+            MENUITEM SEPARATOR
+            MENUITEM "&Edit...",                IDM_PACK_EDIT
+            MENUITEM "E&xport...",              IDM_PACK_EXPORT
+            MENUITEM "&Delete\tDel",            IDM_PACK_DELETE
+        END
+    END
+    POPUP "&Queue"
+    BEGIN
+        MENUITEM "&Start",                      IDM_QUEUE_START
+        MENUITEM "S&top",                       IDM_QUEUE_STOP
+        MENUITEM SEPARATOR
+        MENUITEM "Move &Up",                    IDM_QUEUE_MOVEUP
+        MENUITEM "Move &Down",                  IDM_QUEUE_MOVEDOWN
+        MENUITEM "Remove &from Queue\tDel",     IDM_QUEUE_REMOVE
+        MENUITEM SEPARATOR
+        MENUITEM "&Retry",                      IDM_QUEUE_RETRY
+        MENUITEM "D&etails",                    IDM_QUEUE_DETAILS
+        MENUITEM "&Clear Finished",             IDM_QUEUE_CLEAR
+    END
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "&Check for Updates",          IDM_TOOLS_CHECKUPDATES
+        MENUITEM "&Update All",                 IDM_TOOLS_UPDATEALL
+        MENUITEM SEPARATOR
+        MENUITEM "&Options...",                 IDM_TOOLS_OPTIONS
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Discuss Windhawk",           IDM_HELP_DISCUSS
+        MENUITEM SEPARATOR
+        MENUITEM "&About TweAzA",               IDM_HELP_ABOUT
+    END
+END
+
+//
+// Shortcut menus.  By convention these don't show the shortcut keys.
+//
+
+// For a mod in My TweAzA.  _FillModMenu changes the first command, adds the
+// modpacks, and takes out what doesn't make sense for the mod.
+IDR_MODMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Enable",                     IDM_MOD_TOGGLE
+        MENUITEM SEPARATOR
+        POPUP "Mod&packs"
+        BEGIN
+            MENUITEM "&New Modpack with This Mod...", IDM_PACK_NEWWITHMOD
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "Ed&it",                       IDM_MOD_EDIT
+        MENUITEM "&Fork",                       IDM_MOD_FORK
+        MENUITEM "&Compile",                    IDM_MOD_COMPILE
+        MENUITEM "&Update",                     IDM_MOD_UPDATE
+        MENUITEM "Install Other &Version...",   IDM_MOD_VERSIONS
+        MENUITEM "&Hold at This Version",       IDM_MOD_HOLD
+        MENUITEM "&Remove",                     IDM_MOD_REMOVE
+    END
+END
+
+IDR_DRAFTMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Edit",                       IDM_MOD_EDIT
+        MENUITEM "&Compile",                    IDM_MOD_COMPILE
+        MENUITEM SEPARATOR
+        MENUITEM "&Delete",                     IDM_MOD_REMOVE
+    END
+END
+
+// For the folders and the empty space in My TweAzA
+IDR_FOLDERMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&New Mod",                    IDM_FILE_NEWMOD
+        MENUITEM "&Install from Files...",      IDM_FILE_INSTALL
+        MENUITEM "New Mod&pack...",             IDM_PACK_NEW
+        MENUITEM "I&mport Modpack...",          IDM_PACK_IMPORT
+        MENUITEM SEPARATOR
+        MENUITEM "&Check for Updates",          IDM_TOOLS_CHECKUPDATES
+        MENUITEM "&Update All",                 IDM_TOOLS_UPDATEALL
+    END
+END
+
+// For a search result
+IDR_RESULTMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Add to Queue",               IDM_INFO_QUEUE
+        MENUITEM "&Install Now",                IDM_INFO_INSTALL
+        MENUITEM "Install Other &Version...",   IDM_MOD_VERSIONS
+        MENUITEM SEPARATOR
+        MENUITEM "&Fork",                       IDM_MOD_FORK
+    END
+END
+
+// For a search result that is checked
+IDR_CHECKEDMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Add Checked Mods to Queue",  IDM_MOD_QUEUE
+        MENUITEM "&Install Checked Mods Now",   IDM_MOD_INSTALL
+    END
+END
+
+// For the empty space in Search
+IDR_SEARCHMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&New Search",                 IDM_FILE_NEWSEARCH
+    END
+END
+
+IDR_QUEUEMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Start",                      IDM_QUEUE_START
+        MENUITEM "S&top",                       IDM_QUEUE_STOP
+        MENUITEM SEPARATOR
+        MENUITEM "Move &Up",                    IDM_QUEUE_MOVEUP
+        MENUITEM "Move &Down",                  IDM_QUEUE_MOVEDOWN
+        MENUITEM SEPARATOR
+        MENUITEM "&Remove from Queue",          IDM_QUEUE_REMOVE
+    END
+END
+
+IDR_FINISHEDMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Retry",                      IDM_QUEUE_RETRY
+        MENUITEM "&Details",                    IDM_QUEUE_DETAILS
+        MENUITEM SEPARATOR
+        MENUITEM "&Clear Finished",             IDM_QUEUE_CLEAR
+    END
+END
+
+// For the icon in the notification area
+IDR_TRAYMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "&Open",                       IDM_TRAY_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "&Check for Updates",          IDM_TOOLS_CHECKUPDATES
+        MENUITEM "&Update All",                 IDM_TOOLS_UPDATEALL
+        MENUITEM SEPARATOR
+        MENUITEM "&About TweAzA",               IDM_HELP_ABOUT
+        MENUITEM "E&xit",                       IDM_FILE_EXIT
+    END
+END
+
+// For a modpack.  The first two items go away if it is open already.
+IDR_PACKMENU MENU
+BEGIN
+    POPUP ""
+    BEGIN
+        MENUITEM "O&pen",                       IDM_PACK_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "Turn &On",                    IDM_PACK_ENABLE
+        MENUITEM "Turn O&ff",                   IDM_PACK_DISABLE
+        MENUITEM "&Use Only This",              IDM_PACK_ENABLEONLY
+        MENUITEM SEPARATOR
+        MENUITEM "Up&date Modpack",             IDM_PACK_UPDATE
+        MENUITEM "&Restore Settings...",        IDM_PACK_RESTORE
+        MENUITEM "&Install Missing Mods...",    IDM_PACK_INSTALL
+        MENUITEM SEPARATOR
+        MENUITEM "&Edit...",                    IDM_PACK_EDIT
+        MENUITEM "E&xport...",                  IDM_PACK_EXPORT
+        MENUITEM "De&lete",                     IDM_PACK_DELETE
+    END
+END
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_MAINACCEL ACCELERATORS
+BEGIN
+    "N",            IDM_FILE_NEWMOD,            VIRTKEY, CONTROL
+    "O",            IDM_FILE_INSTALL,           VIRTKEY, CONTROL
+    "B",            IDM_MOD_COMPILE,            VIRTKEY, CONTROL
+    "F",            IDM_FILE_NEWSEARCH,         VIRTKEY, CONTROL
+    "1",            IDM_VIEW_NEWS,              VIRTKEY, CONTROL
+    "2",            IDM_VIEW_MODS,              VIRTKEY, CONTROL
+    "3",            IDM_VIEW_SEARCH,            VIRTKEY, CONTROL
+    "4",            IDM_VIEW_QUEUE,             VIRTKEY, CONTROL
+    VK_F5,          IDM_VIEW_REFRESH,           VIRTKEY
+END
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+// The first ones are child dialogs hosted inside panes and tabs.  Controls that
+// have to follow the size of the pane are moved in WM_SIZE.
+//
+
+//
+// n.b. don't use F, V, M, Q, T or H for access keys in any of these.  They
+// would take ALT+letter away from the menu bar.
+//
+
+IDD_SEARCHFORM DIALOGEX 0, 0, 153, 236
+STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD | WS_CLIPCHILDREN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_SEARCHICON,"Static",SS_OWNERDRAW,7,7,21,20
+    LTEXT           "Search for Mods",IDC_SEARCHHEADING,34,13,112,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,33,139,1
+
+    LTEXT           "S&earch for:",IDC_STATIC,7,42,139,8
+    EDITTEXT        IDC_SEARCHTEXT,7,53,139,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "Search &Now",IDM_SEARCH_NOW,7,72,50,14
+    PUSHBUTTON      "Stop Sear&ch",IDM_SEARCH_STOP,61,72,50,14,WS_DISABLED
+
+    LTEXT           "Sort by:",IDC_STATIC,7,96,139,8
+    CONTROL         "Popular &and top rated",IDC_SORTPOPULARTOP,
+                    "Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,7,107,139,10
+    CONTROL         "Trendin&g",IDC_SORTTRENDING,
+                    "Button",BS_AUTORADIOBUTTON,7,119,139,10
+    CONTROL         "Pop&ular",IDC_SORTPOPULAR,
+                    "Button",BS_AUTORADIOBUTTON,7,131,139,10
+    CONTROL         "T&op rated",IDC_SORTTOPRATED,
+                    "Button",BS_AUTORADIOBUTTON,7,143,139,10
+    CONTROL         "Ne&west",IDC_SORTNEWEST,
+                    "Button",BS_AUTORADIOBUTTON,7,155,139,10
+    CONTROL         "&Last updated",IDC_SORTUPDATED,
+                    "Button",BS_AUTORADIOBUTTON,7,167,139,10
+
+    LTEXT           "Autho&r:",IDC_STATIC,7,186,139,8,WS_GROUP
+    COMBOBOX        IDC_SEARCHAUTHOR,7,197,139,90,
+                    CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Hide in&stalled mods",IDC_HIDEINSTALLED,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,219,139,10
+END
+
+// Only has IDD_SETTINGSFORM in it
+IDD_SETTINGS DIALOGEX 0, 0, 380, 90
+STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD | WS_CLIPCHILDREN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+END
+
+IDD_LOG DIALOGEX 0, 0, 380, 90
+STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD | WS_CLIPCHILDREN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_LOGTEXT,0,0,380,68,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_NOHIDESEL |
+                    WS_VSCROLL | WS_HSCROLL
+    LTEXT           "",IDC_LOGSTATE,4,75,318,8,SS_NOPREFIX | SS_ENDELLIPSIS
+    PUSHBUTTON      "C&lear",IDC_CLEARLOG,326,72,50,14
+END
+
+// Filled at run time from the settings of the selected mod.  The buttons stay in the lower
+// right corner, and the text is for a mod without settings.
+IDD_SETTINGSFORM DIALOGEX 0, 0, 380, 90
+STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD | WS_VSCROLL | WS_CLIPCHILDREN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_SETTINGSTEXT,7,7,366,16,SS_NOPREFIX | NOT WS_VISIBLE
+    PUSHBUTTON      "&Reset",IDC_RESETSETTINGS,269,69,50,14,WS_DISABLED
+    PUSHBUTTON      "&Apply",IDC_APPLYSETTINGS,323,69,50,14,WS_DISABLED
+END
+
+// From here on they are modal, so they can use any access key.  The caption of this
+// one is set at run time.
+IDD_PACK DIALOGEX 0, 0, 260, 266
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "&Name:",IDC_STATIC,7,7,246,8
+    EDITTEXT        IDC_PACKNAME,7,18,246,14,ES_AUTOHSCROLL
+    LTEXT           "&Author:",IDC_STATIC,7,39,175,8
+    EDITTEXT        IDC_PACKAUTHOR,7,50,175,14,ES_AUTOHSCROLL
+    LTEXT           "&Version:",IDC_STATIC,189,39,64,8
+    EDITTEXT        IDC_PACKVERSION,189,50,64,14,ES_AUTOHSCROLL
+    LTEXT           "&Description:",IDC_STATIC,7,71,246,8
+    EDITTEXT        IDC_PACKDESC,7,82,246,34,ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT           "&Mods in this modpack:",IDC_STATIC,7,123,246,8
+    CONTROL         "",IDC_PACKMODS,"SysListView32",
+                    LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,134,246,104,WS_EX_CLIENTEDGE
+    DEFPUSHBUTTON   "OK",IDOK,149,245,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,203,245,50,14
+END
+
+// What is in a file, for Import.  The buttons and the text above the lists depend on
+// whether the user already has another version.
+IDD_PACKREVIEW DIALOGEX 0, 0, 440, 252
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Import Modpack"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_PACKTITLE,7,7,426,8,SS_NOPREFIX | SS_ENDELLIPSIS
+    EDITTEXT        IDC_PACKDESC,7,18,426,28,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT           "",IDC_PACKQUESTION,7,50,426,16,SS_NOPREFIX
+    LTEXT           "&Mods:",IDC_STATIC,7,72,196,8
+    CONTROL         "",IDC_PACKMODS,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,82,196,114,WS_EX_CLIENTEDGE
+    LTEXT           "&Settings of the selected mod:",IDC_STATIC,210,72,223,8
+    CONTROL         "",IDC_PACKCHANGES,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    WS_TABSTOP,210,82,223,82,WS_EX_CLIENTEDGE
+    EDITTEXT        IDC_SETTINGVALUE,210,168,223,28,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT           "This modpack may contain harmful mods or settings. Only import modpacks from people you trust. Settings that contain a program, file or web address are shown in red.",
+                    IDC_STATIC,7,201,426,16
+    DEFPUSHBUTTON   "&Import",IDOK,275,231,50,14
+    PUSHBUTTON      "&Keep Both",IDNO,329,231,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,383,231,50,14
+END
+
+// Keeping the settings is the default, because that doesn't change anything
+IDD_PACKSETTINGS DIALOGEX 0, 0, 340, 205
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Modpack Settings"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_PACKQUESTION,7,7,326,16,SS_NOPREFIX
+    CONTROL         "",IDC_PACKCHANGES,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,28,326,100,WS_EX_CLIENTEDGE
+    EDITTEXT        IDC_SETTINGVALUE,7,132,326,28,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT           "Settings that contain a program, file or web address are shown in red.",
+                    IDC_STATIC,7,165,326,8
+    PUSHBUTTON      "Use &Modpack Settings",IDYES,115,184,96,14
+    DEFPUSHBUTTON   "&Keep Current",IDNO,215,184,64,14
+    PUSHBUTTON      "Cancel",IDCANCEL,283,184,50,14
+END
+
+IDD_COLUMNS DIALOGEX 0, 0, 227, 138
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Choose Columns"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Select the &columns you want to see in this list.",IDC_STATIC,7,7,213,8
+    CONTROL         "",IDC_COLUMNS,"SysListView32",
+                    LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    WS_TABSTOP,7,20,156,90,WS_EX_CLIENTEDGE
+    PUSHBUTTON      "Move &Up",IDC_COLUMNUP,170,20,50,14
+    PUSHBUTTON      "Move &Down",IDC_COLUMNDOWN,170,38,50,14
+    PUSHBUTTON      "&Reset",IDC_RESETCOLUMNS,170,63,50,14
+    DEFPUSHBUTTON   "OK",IDOK,116,117,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,170,117,50,14
+END
+
+IDD_INSTALLFILES DIALOGEX 0, 0, 400, 196
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Install from Files"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Select the &mods you would like to install. They will be compiled on your computer, which may take a while.",
+                    IDC_STATIC,7,7,386,8
+    CONTROL         "",IDC_FILES,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,20,386,130,WS_EX_CLIENTEDGE
+    LTEXT           "Mods run inside other programs and can potentially harm your computer. Only install mods from people you trust.",
+                    IDC_STATIC,7,156,386,8
+    DEFPUSHBUTTON   "Install",IDOK,289,175,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,343,175,50,14
+END
+
+IDD_VERSIONS DIALOGEX 0, 0, 240, 166
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Install Other Version"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_VERSIONMOD,7,7,226,8,SS_NOPREFIX | SS_ENDELLIPSIS
+    CONTROL         "",IDC_VERSIONS,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,20,226,118,WS_EX_CLIENTEDGE
+    DEFPUSHBUTTON   "&Install",IDOK,129,145,50,14,WS_DISABLED
+    PUSHBUTTON      "Cancel",IDCANCEL,183,145,50,14
+END
+
+// The local mods in a modpack, for Export
+IDD_PACKEXPORT DIALOGEX 0, 0, 300, 160
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Export Modpack"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Local mods are not available on the web site. Select the &mods you would like to include in the file with their source code.",
+                    IDC_STATIC,7,7,286,16
+    CONTROL         "",IDC_FILES,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,27,286,84,WS_EX_CLIENTEDGE
+    LTEXT           "Note that the source code can be read by anyone who receives the file. If a mod is based on someone else's work, check its license before you share it.",
+                    IDC_STATIC,7,116,286,16
+    DEFPUSHBUTTON   "Export...",IDOK,189,139,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,243,139,50,14
+END
+
+// The mods in a modpack that are missing, after Import
+IDD_PACKINSTALL DIALOGEX 0, 0, 400, 211
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Install Mods"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Select the &mods you would like to install. Mods from the modpack file will be compiled on your computer, which may take a while.",
+                    IDC_STATIC,7,7,386,16
+    CONTROL         "",IDC_FILES,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    LVS_SHAREIMAGELISTS | WS_TABSTOP,7,27,386,130,WS_EX_CLIENTEDGE
+    LTEXT           "Mods run inside other programs and can potentially harm your computer. Mods from the modpack file have not been reviewed. Only install them if you trust the author of the modpack.",
+                    IDC_STATIC,7,163,386,16
+    PUSHBUTTON      "&View Source...",IDC_VIEWSOURCE,7,190,64,14
+    DEFPUSHBUTTON   "Install",IDOK,289,190,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,343,190,50,14
+END
+
+// The caption is the title of the mod
+IDD_SOURCE DIALOGEX 0, 0, 440, 260
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_SOURCETEXT,7,7,426,225,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL
+    DEFPUSHBUTTON   "Close",IDCANCEL,383,239,50,14
+END
+
+IDD_DETAILS DIALOGEX 0, 0, 400, 206
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Details"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_DETAILSMOD,7,7,386,8,SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "",IDC_DETAILSRESULT,7,18,386,8,SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "&Messages from the compiler:",IDC_STATIC,7,33,386,8
+    EDITTEXT        IDC_DETAILSTEXT,7,44,386,134,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL
+    DEFPUSHBUTTON   "Close",IDCANCEL,343,185,50,14
+END
+
+// About_Show adds the picture in the middle
+IDD_ABOUT DIALOGEX 0, 0, 241, 182
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About TweAzA"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    ICON            "",IDC_ABOUTICON,7,7,21,20
+    LTEXT           "TweAzA Mod Manager - Version 0.9a",IDC_ABOUTTITLE,35,8,199,8
+    LTEXT           "© Copyright kfh83 2026-2027",IDC_STATIC,35,19,199,8
+    DEFPUSHBUTTON   "OK",IDOK,184,161,50,14
+    PUSHBUTTON      "&License...",IDC_LICENSE,7,161,50,14
+END
+
+// Wide enough for the lines in the files, they have up to 78 characters
+IDD_LICENSE DIALOGEX 0, 0, 370, 230
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "License"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_LICENSETEXT,7,7,356,195,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    DEFPUSHBUTTON   "Close",IDCANCEL,313,209,50,14
+END
+
+//
+// Pages of the Options property sheet.  The captions are the text of the tabs.
+//
+// n.b. &A is taken by Apply
+//
+IDD_OPT_GENERAL DIALOGEX 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "General"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Windhawk's &language:",IDC_STATIC,7,9,76,8
+    COMBOBOX        IDC_OPT_LANGUAGE,86,7,159,150,
+                    CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Check for &updates",IDC_OPT_UPDATES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,238,10
+    LTEXT           "Automatically check for and notify about new versions of Windhawk and installed mods.",
+                    IDC_STATIC,18,44,227,16
+    CONTROL         "&Developer mode",IDC_OPT_DEVMODE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,67,238,10
+    LTEXT           "Show actions for developers, such as creating and modifying mods.",
+                    IDC_STATIC,18,79,227,16
+    CONTROL         "Show an &icon for this program in the notification area",IDC_OPT_TRAY,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,102,238,10
+    LTEXT           "The program will continue to run when you close the window. Double-click the icon to open it again, or right-click it to exit.",
+                    IDC_STATIC,18,114,227,16
+    CONTROL         "Show &alerts for mod updates and finished installations",IDC_OPT_ALERTS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,137,238,10
+    LTEXT           "&Editor for mods:",IDC_STATIC,7,159,60,8
+    EDITTEXT        IDC_OPT_EDITOR,70,157,121,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&Browse...",IDC_OPT_BROWSEEDITOR,195,157,50,14
+    LTEXT           "The program used to create and edit mods. If no program is specified, Notepad will be used.",
+                    IDC_STATIC,18,175,227,16
+END
+
+IDD_OPT_LOOK DIALOGEX 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Appearance"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "&Start on this page:",IDC_STATIC,7,9,76,8
+    COMBOBOX        IDC_OPT_STARTVIEW,86,7,105,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Installed skins:",IDC_STATIC,7,28,238,8
+    CONTROL         "",IDC_OPT_SKIN,"SysListView32",
+                    LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                    WS_TABSTOP,7,39,238,45,WS_EX_CLIENTEDGE
+    PUSHBUTTON      "&License",IDC_OPT_SKINLICENSE,7,88,50,14
+    PUSHBUTTON      "&Open Folder",IDC_OPT_OPENSKINS,195,88,50,14
+    LTEXT           "Preview:",IDC_STATIC,7,106,238,8
+    // CToolbarPreview fills this in, or draws the other one for a skin with pictures
+    CONTROL         "",IDC_OPT_PREVIEW,"ReBarWindow32",
+                    RBS_VARHEIGHT | RBS_BANDBORDERS | CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE |
+                    WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_DISABLED,7,116,238,40,WS_EX_CLIENTEDGE
+    CONTROL         "",IDC_OPT_ARTPREVIEW,"Static",SS_OWNERDRAW | NOT WS_VISIBLE,7,116,238,56
+    CONTROL         "Use &compact icons in the toolbar",IDC_OPT_COMPACT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,177,238,10
+    CONTROL         "Always show the &menu bar",IDC_OPT_MENU,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,190,238,10
+    CONTROL         "&Disable fake ad pane",IDC_OPT_HIDEAD,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,203,238,10
+END
+
+IDD_OPT_ADVANCED DIALOGEX 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Advanced"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "&Hide Windhawk's own tray icon",IDC_OPT_HIDETRAY,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,7,238,10
+    LTEXT           "You will have to disable this option to exit Windhawk.",
+                    IDC_STATIC,18,19,227,8
+    CONTROL         "Always &compile mods locally",IDC_OPT_COMPILE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,34,238,10
+    LTEXT           "By default, Windhawk downloads pre-compiled mods when they are available. This program does that for all mods from the web site.",
+                    IDC_STATIC,18,46,227,16
+    CONTROL         "Require UAC &elevation for running Windhawk",IDC_OPT_ELEVATION,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,69,238,10
+    LTEXT           "By default, Windhawk bypasses the UAC prompt, because it can be annoying to get it every time.",
+                    IDC_STATIC,18,81,227,16
+    CONTROL         "Don't automatically show the &toolkit dialog",IDC_OPT_TOOLKIT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,104,238,10
+    LTEXT           "By default, it comes up when the taskbar isn't accessible. It can always be shown with CTRL+WIN+W.",
+                    IDC_STATIC,18,116,227,16
+    LTEXT           "Mod initialization dialog &delay:",IDC_STATIC,7,143,104,8
+    EDITTEXT        IDC_OPT_DELAY,114,141,44,14,ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "",IDC_OPT_DELAYSPIN,"msctls_updown32",
+                    UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS |
+                    UDS_NOTHOUSANDS,0,0,0,0
+    LTEXT           "milliseconds",IDC_STATIC,162,143,83,8
+END
+
+IDD_OPT_ENGINE DIALOGEX 0, 0, 252, 218
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Engine"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Windhawk will be restarted to apply the settings on this page.",IDC_STATIC,7,7,238,8
+    LTEXT           "&Windhawk logging:",IDC_STATIC,7,22,115,8
+    COMBOBOX        IDC_OPT_APPLOGGING,7,33,115,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Engine &logging:",IDC_STATIC,129,22,116,8
+    COMBOBOX        IDC_OPT_ENGINELOGGING,129,33,116,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    LTEXT           "Process e&xclusion list, one name or path per line:",IDC_STATIC,7,56,238,8
+    EDITTEXT        IDC_OPT_EXCLUDE,7,67,238,42,
+                    ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    CONTROL         "Exclude &critical system processes",IDC_OPT_CRITICAL,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,114,238,10
+    CONTROL         "Exclude &known incompatible programs",IDC_OPT_INCOMPATIBLE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,127,238,10
+    CONTROL         "Exclude well-known &games",IDC_OPT_GAMES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,140,238,10
+
+    LTEXT           "Process &inclusion list, for exceptions from the ones above:",
+                    IDC_OPT_INCLUDELABEL,7,158,238,8
+    EDITTEXT        IDC_OPT_INCLUDE,7,169,238,42,
+                    ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+END
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDS_APPTITLE            "TweAzA"                    // NO Localize: product name
+    IDS_NEWS                "News"
+    IDS_ADVERTISEMENT       "Advertisement"
+    IDS_MYWINDHAWK          "My TweAzA"
+    IDS_SEARCH              "Search"
+    IDS_QUEUECOUNT          "Queue (%d)"                // Localize: %d is the number of items in the queue
+    IDS_FOLDERS             "Folders"
+    IDS_SEARCHFIELD         "Search Field"
+    IDS_MOREINFO            "More Info"
+    IDS_QUEUE               "Queue"
+    IDS_FINISHED            "Finished"
+    IDS_SEARCHFOR           "Search for:"
+    IDS_SEARCHMYMODS        "Search my mods:"
+    IDS_TITLEFORMAT         "TweAzA - [%s]"             // Localize: %s is the name of the view
+
+    IDS_NEWMOD              "New Mod"
+    IDS_EDIT                "Edit"
+    IDS_COMPILE             "Compile"
+    IDS_REFRESH             "Refresh"
+    IDS_FORK                "Fork"
+    IDS_REMOVE              "Remove"
+    IDS_UPDATEALL           "Update All"
+    IDS_NEWSEARCH           "New search"
+    IDS_ADDTOQUEUE          "Add to Queue"
+    IDS_INSTALLNOW          "Install Now"
+    IDS_NEWPACK             "New Modpack"
+    IDS_EDITPACK            "Edit Modpack"
+    IDS_ENABLE              "&Enable"
+    IDS_DISABLE             "&Disable"
+    IDS_START               "Start"
+    IDS_STOP                "Stop"
+    IDS_MOVEUP              "Move Up"
+    IDS_MOVEDOWN            "Move Down"
+    IDS_RETRY               "Retry"
+    IDS_CLEARFINISHED       "Clear Finished"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_COL_TITLE           "Title"
+    IDS_COL_AUTHOR          "Author"
+    IDS_COL_VERSION         "Version"
+    IDS_COL_PROCESSES       "Processes"
+    IDS_COL_USERS           "Users"
+    IDS_COL_RATING          "Rating"
+    IDS_COL_UPDATED         "Updated"
+    IDS_COL_STATUS          "Status"
+    IDS_COL_PROGRESS        "Progress"
+    IDS_COL_MODS            "Mods"
+    IDS_COL_RESULT          "Result"
+    IDS_COL_MOD             "Mod"
+    IDS_COL_SETTING         "Setting"
+    IDS_COL_YOURS           "Current"
+    IDS_COL_PACKS           "Modpack"
+    IDS_COL_FILE            "File"
+    IDS_COL_MODIFIED        "Modified"
+    IDS_COL_FROM            "From"
+    IDS_COL_RELEASED        "Released"
+
+    IDS_FOLDER_ALL          "All (%d)"
+    IDS_FOLDER_ENABLED      "Enabled (%d)"
+    IDS_FOLDER_DISABLED     "Disabled (%d)"
+    IDS_FOLDER_UPDATES      "Updates (%d)"
+    IDS_FOLDER_UPDATESUNKNOWN "Updates"
+    IDS_FOLDER_LOCAL        "Local (%d)"
+    IDS_FOLDER_DRAFTS       "Drafts (%d)"
+    IDS_FOLDER_PACKS        "Modpacks"
+    IDS_FOLDER_PACK         "%s (%d)"                   // Localize: name of a modpack, number of mods in it
+END
+
+STRINGTABLE
+BEGIN
+    IDS_TAB_DETAILS         "Details"
+    IDS_TAB_SETTINGS        "Settings"
+    IDS_TAB_SOURCE          "Source Code"
+    IDS_TAB_LOG             "Log"
+    IDS_TAB_ADVANCED        "Advanced"
+    IDS_TAB_CHANGELOG       "Changelog"
+    IDS_VERSION_LATEST      "Latest"
+    IDS_VERSION_NEEDS       "Needs Windhawk %s"         // Localize: %s is a version number, also below
+    IDS_VERSION_HELD        "%s (held)"
+    IDS_VERSION_BLOCKED     "%s (blocked)"
+
+    IDS_QUEUEBUTTON         "A&dd to Queue"
+    IDS_INSTALLBUTTON       "&Install Now"
+    IDS_NOSETTINGS          "This mod has no settings."
+    IDS_BADSETTINGS         "The settings of this mod could not be read from its source code."
+    IDS_LOG_ON              "New messages are only displayed while this tab is open."
+    IDS_LOG_BUSY            "Another program is already displaying debug messages. Close it to display them here."
+    IDS_LOG_LOST            "(%d messages could not be displayed)\r\n"
+    IDS_LOADTEXT            "Load"
+    IDS_SAVETEXT            "Save"
+    IDS_ADDELEMENT          "Add"
+    IDS_NOREADME            "This mod has no readme."
+    IDS_NOBROWSER           "The readme could not be displayed because Internet Explorer is not available."
+    IDS_MORECOLUMNS         "&More..."
+    IDS_COLUMNSCAPTION      "Choose Columns - %s"       // Localize: %s is Queue or Finished
+    IDS_FACT_ARCHITECTURE   "Architecture"
+    IDS_FACT_IDENTIFIER     "Identifier"
+    IDS_NOWINDHAWK          "Windhawk is not installed"
+    IDS_NOWINDHAWKDESC      "There are no mods to display. You can still search for mods."
+    IDS_INSTALLWINDHAWK     "Windhawk is not installed. TweAzA needs Windhawk to run your mods.\r\n\r\nWould you like to install it now? TweAzA will be closed."
+    IDS_GETWINDHAWK         "Windhawk is not installed. TweAzA needs Windhawk to run your mods.\r\n\r\nWould you like to go to the Windhawk web site?"
+    IDS_NEWWINDHAWK         "You have Windhawk %s. This version of TweAzA was made for Windhawk 2.0 and older, and may not work correctly with newer versions."     // Localize: %s is a version number
+
+    IDS_NOTANUMBER          "%s must be a whole number."      // Localize: %s is the name of a setting
+    IDS_SAVEDENIED          "The change could not be saved. You must be an administrator to change Windhawk.\r\n\r\nPlease close TweAzA, right-click the program and choose Run as administrator."
+    IDS_SAVENOMOD           "The change could not be saved because the mod is no longer installed."
+    IDS_SAVETOOLONG         "The change could not be saved because one of the settings is too long. Please use Windhawk to change it."
+    IDS_SAVEFAILED          "The change could not be saved.\r\n\r\n%s"   // Localize: %s is a message from Windows
+    IDS_MODBLOCKED          "This mod could not be enabled because it has been blocked by Windhawk.\r\n\r\n%s"     // Localize: %s is the reason, always in English
+    // Localize: %s is the title of a mod in the first two, and the name of a modpack in the others
+    IDS_CONFIRMREMOVE       "Are you sure you want to remove %s? Its settings will also be deleted."
+    IDS_CONFIRMREMOVELOCAL  "Are you sure you want to remove %s? Its settings will also be deleted.\r\n\r\nThis is a local mod, and there may be no other copy of its source code. The source code will be moved to the Recycle Bin."
+    IDS_CONFIRMENABLEONLY   "Are you sure you want to use only %s? All other mods will be turned off."
+    IDS_PACKSNOTSAVED       "Your modpacks could not be saved.\r\n\r\n%s"   // Localize: %s is a message from Windows, also below
+    IDS_PACKSNOTLOADED      "Your modpacks could not be loaded. Any changes to your modpacks will not be saved.\r\n\r\n%s"
+    IDS_PACKSDAMAGED        "The file containing your modpacks is damaged. It has been renamed to Modpacks.bad.json and a new file will be created."
+    IDS_CONFIRMDELETEPACK   "Are you sure you want to delete %s? The mods in it will not be removed."
+
+    // NO Localize: this is what the top of a mod looks like
+    IDS_SOURCEFORMAT        "// ==WindhawkMod==\r\n// @id              %s\r\n// @name            %s\r\n// @description     %s\r\n// @version         %s\r\n// @author          %s\r\n// @include         %s\r\n// ==/WindhawkMod==\r\n"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_ANYAUTHOR           "Any author"
+
+    IDS_STATUS_MODS         "%d of %d mods enabled"
+    IDS_STATUS_MODSCHANGED  "%d of %d mods enabled (not saved)"
+    IDS_STATUS_FOUND        "Found %d mods"
+    IDS_STATUS_FOUNDCHECKED "Found %d mods, %d checked"
+    IDS_STATUS_QUEUE        "%d in queue, %d finished"
+    IDS_STATUS_UPDATESUNKNOWN "Updates not checked"
+    IDS_STATUS_CHECKING     "Checking for updates..."
+    IDS_STATUS_NOUPDATES    "No updates available"
+    IDS_STATUS_UPDATES      "%d updates available"
+    IDS_STATUS_ONEUPDATE    "1 update available"
+    IDS_STATUS_NOTCONNECTED "Not Connected"
+    IDS_STATUS_CONNECTING   "Connecting..."
+    IDS_STATUS_CONNECTED    "Connected"
+    IDS_STATUS_NOCONNECTION "No Connection"
+    IDS_STATUS_ENGINE       "Ready"
+    IDS_STATUS_ENGINESTOPPED "Not Ready"
+    IDS_STATUS_NOWINDHAWK   "Windhawk not installed"
+    IDS_STATUS_INSTALLING   "Installing %s..."
+    IDS_STATUS_QUEUEREADY   "Ready to start"
+
+    IDS_STATE_INSTALLED     "Installed"
+    IDS_STATE_QUEUED        "Queued"
+    IDS_STATE_WAITING       "Waiting"
+    IDS_STATE_INSTALLING    "Installing"
+    IDS_STATE_UPDATE        "Update available"
+    IDS_RESULT_COMPLETED    "Completed"
+    IDS_RESULT_FAILED       "Failed: could not save the mod"
+    IDS_RESULT_NODOWNLOAD   "Failed: could not download the mod"
+    IDS_RESULT_DAMAGED      "Failed: the downloaded mod is damaged"
+    IDS_RESULT_UNSUPPORTED  "Failed: not for this kind of processor"
+    IDS_RESULT_TOOOLD       "Failed: needs a newer Windhawk"
+    IDS_RESULT_NOWINDHAWK   "Failed: Windhawk is not installed"
+    IDS_RESULT_DENIED       "Failed: you must be an administrator"
+    IDS_RESULT_NOFILE       "Failed: the file could not be opened"
+    IDS_RESULT_NOTAMOD      "Failed: not a Windhawk mod"
+    IDS_RESULT_BADID        "Failed: only a-z, 0-9 and - can be in the id"
+    IDS_RESULT_BADPROCESSES "Failed: an include or exclude line is not valid"
+    IDS_RESULT_BADVERSION   "Failed: the version is not valid"
+    IDS_RESULT_BADSETTINGS  "Failed: the settings could not be read"
+    IDS_RESULT_OTHERID      "Failed: the id in the file has changed"
+    IDS_RESULT_IDTAKEN      "Failed: another mod already has this id"
+    IDS_RESULT_NOCOMPILER   "Failed: Windhawk's compiler is missing"
+    IDS_RESULT_NODEVTOOLS   "Failed: needs Windhawk's development tools"
+    IDS_RESULT_NOTCOMPILED  "Failed: there are errors in the source code"
+    IDS_STATE_COMPILING     "Compiling"
+    IDS_STATE_HELD          "Held"
+    IDS_STATE_BLOCKED       "Blocked"
+
+    IDS_PACK_ON             "On"
+    IDS_PACK_OFF            "Off"
+    IDS_PACK_PARTLYON       "%d of %d on"
+    IDS_PACK_EMPTY          "Empty"
+    IDS_PACK_ONMODIFIED     "On (modified)"
+    IDS_PACK_MODS           "Mods:"
+    IDS_PACK_MISSING        "Not installed:"
+    IDS_PACK_MISSINGMOD     "%s (not installed)"        // Localize: %s is the title of a mod
+    IDS_PACK_NOTINSTALLED   "Not installed"
+    IDS_PACK_VERSIONBY      "Version %s, by %s"         // Localize: a version number, and the name of a person
+    IDS_PACK_NOCATALOG      "The mods could not be installed because the list of mods could not be downloaded. Please check your Internet connection and try again."
+    IDS_PACK_CHANGED        "Settings changed since the modpack was saved:"
+    IDS_PACK_QUESTION       "The settings in %s are different from your current settings. Would you like to use the settings from the modpack, or keep your current settings?"
+    IDS_VALUE_BLANK         "(blank)"
+END
+
+// Import and Export for modpacks
+STRINGTABLE
+BEGIN
+    // Localize: the \0 stay where they are, and the patterns too
+    IDS_PACKFILTER          "TweAzA modpacks (*.twp)\0*.twp\0All files (*.*)\0*.*\0"
+    IDS_PACK_NOTHINGTOEXPORT "%s could not be exported because it does not contain any mods that can be shared."     // Localize: %s is the name of a modpack
+    // Localize: %s are the titles of some mods
+    IDS_PACK_HASPATHS       "The settings or source code of the following mods contain file paths:\r\n\r\n%s\r\n\r\nFile paths may contain your user name, and may not work on other computers. Are you sure you want to export the modpack?"
+    IDS_PACK_NOTEXPORTED    "The modpack could not be exported.\r\n\r\n%s"       // Localize: %s is a message from Windows
+    IDS_PACK_NOTAPACK       "%s is not a valid modpack, or the file is damaged."        // Localize: %s is a file name
+    IDS_PACK_NOTIMPORTED    "The modpack could not be imported.\r\n\r\n%s"       // Localize: %s is a message from Windows
+    IDS_PACK_NOTONWEB       "Not on the web site"
+    IDS_PACK_NOSOURCE       "Source code is missing"
+    IDS_PACK_WRONGID        "Source code is for another mod"
+    IDS_PACK_FROMWEB        "Web site"
+    IDS_PACK_FROMFILE       "Modpack file"
+
+    IDS_PACK_BYLINE         "%s %s, by %s"              // Localize: name of a modpack, version number, name of a person
+    IDS_PACK_NODESC         "(no description)"
+    IDS_PACK_IMPORTOF       "Import Modpack (%d of %d)"
+    IDS_PACK_ISNEW          "Click Import to add this modpack to My TweAzA. You can then choose which mods to install."
+    // Localize: %s is the version that the user has
+    IDS_PACK_ISNEWER        "You already have version %s of this modpack. Would you like to upgrade it? Your installed mods will not be removed."
+    IDS_PACK_ISSAME         "You already have this version (%s) of the modpack. Would you like to replace it? Your installed mods will not be removed."
+    IDS_PACK_ISOLDER        "You already have a newer version (%s) of this modpack. Would you like to replace it? Your installed mods will not be removed."
+    IDS_PACK_OTHERAUTHOR    "\r\nWarning: This modpack is from a different author. The one you have is by %s."      // Localize: %s is the name of a person
+    IDS_PACK_ADDED          "Added"
+    IDS_PACK_TAKENOUT       "Removed"
+    IDS_UPGRADE             "&Upgrade"
+    IDS_REPLACE             "&Replace"
+END
+
+// New Mod, Edit, Fork and Install from Files
+STRINGTABLE
+BEGIN
+    IDS_DRAFT_NEW           "Not installed yet"
+    IDS_DRAFT_CHANGED       "Changes to an installed mod"
+    IDS_CONFIRMDELETEDRAFT  "Are you sure you want to delete the draft of %s? It will be moved to the Recycle Bin."     // Localize: %s is the title of a mod, also below
+    IDS_DRAFTNOTDELETED     "The draft could not be deleted.\r\n\r\n%s"      // Localize: %s is a message from Windows
+    IDS_DISABLEORIGINAL     "Your fork has been installed, but the existing version of %s is still enabled. Using both at the same time may cause problems.\r\n\r\nWould you like to disable the existing version?"
+    IDS_FORKFAILED          "The source code of %s could not be downloaded. Please check your Internet connection and try again."
+    IDS_INSTALLFILES        "Install from Files"
+    // Localize: the \0 stay where they are, and the patterns too
+    IDS_MODFILTER           "Mods (*.cpp, *.txt)\0*.cpp;*.txt\0All files (*.*)\0*.*\0"
+    IDS_TOOMANYFILES        "Too many files are selected. Please select fewer files and try again."
+    IDS_FILE_NEW            "New"
+    IDS_FILE_REPLACES       "Replaces version %s"       // Localize: %s is a version number
+    IDS_FILE_SAMEID         "Same id as another file"
+    IDS_FILE_QUEUED         "Already in the queue"
+    IDS_NOTINSTALLED        "The mod could not be installed.\r\n\r\n%s"      // Localize: %s is one of the IDS_RESULT_* strings
+    IDS_DRAFTNOTSAVED       "The source code could not be saved for editing.\r\n\r\n%s"     // Localize: %s is a message from Windows
+    IDS_OLDDRAFT            "An older draft of %s already exists, and is different from the installed version. Would you like to edit the draft?\r\n\r\nIf you click No, the draft will be moved to the Recycle Bin and the installed version will be opened."
+    IDS_NOEDITOR            "%s could not be started. To choose another editor, click Options on the Tools menu."
+    IDS_OPT_BADEDITOR       "The editor could not be saved because the program was not found:\r\n\r\n%s\r\n\r\nIf you want to use arguments, the path must be in quotation marks."
+    IDS_PROGRAMFILTER       "Programs (*.exe, *.cmd)\0*.exe;*.cmd\0All files (*.*)\0*.*\0"
+END
+
+// The News page
+STRINGTABLE
+BEGIN
+    IDS_NEWS_MODS           "Mod Updates"
+    IDS_NEWS_APP            "Windhawk Releases"
+    IDS_NEWS_FAILED         "The news could not be downloaded. Please check your Internet connection and click Refresh."
+    IDS_NEWS_BYLINE         "%s, by %s"                 // Localize: a date, and the name of a person
+    IDS_NEWS_DATE           "%s"                        // Localize: a date
+    IDS_NEWS_MORE           "Read more..."
+    IDS_STATUS_NEWS         "%d mod updates"
+    IDS_STATUS_NONEWS       "No news"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_LOADING             "Loading..."
+    IDS_SOURCEFAILED        "The mod could not be downloaded. Please check your Internet connection and select it again."
+    IDS_CATALOGLOADING      "Loading the list of mods..."
+    IDS_CATALOGFAILED       "The list of mods could not be downloaded. Please check your Internet connection and click Search Now."
+    IDS_CATALOGSTOPPED      "The search was stopped. Click Search Now to start it again."
+    IDS_NORESULTS           "No mods match your search."
+    IDS_STATUS_NOCATALOG    "No list of mods"
+    IDS_CHANGELOGFAILED     "The changelog could not be downloaded. Please check your Internet connection and select the mod again."
+    IDS_VERSIONSFAILED      "The list of versions could not be downloaded."
+END
+
+// About.  In the credits every line is centered, and the ones with a * are bold.
+STRINGTABLE
+BEGIN
+    IDS_CREDITS             "A free and open-source\nfrontend replacement for WindHawk\n\n*Made by\nkfh83\n\n*Windhawk\nRamen Software\n\n*Markdown\nMD4C by Martin Mitáš\n\n*Icons\nCrystal Project by Everaldo Coelho\neveraldo.com\nyellowicon.com\nwith changes, under the LGPL\n\n*Greetings to\naubymori\narceus\nTravis\nneptuneen\nReprety\nrounk-ctrl\nmicro\nJoshua\ndeporitazz\nwindowsxpgangsteredition\nDiguDagu\nUzuM4k1\nBerserker09\nanyone I forgot\n... and everyone who writes mods!"
+    IDS_LICENSEMD4C         "\r\n\r\n--------------------------------------------------------------------------\r\nTweAzA uses MD4C to show readmes and changelogs. This is its license:\r\n--------------------------------------------------------------------------\r\n"
+    IDS_LICENSEICONS        "\r\n\r\n--------------------------------------------------------------------------\r\nThe icons in TweAzA are from the Crystal Project by Everaldo Coelho. They\r\nhave been changed, and are licensed under the GNU Lesser General Public\r\nLicense. These are the original notice, the changes and the license:\r\n--------------------------------------------------------------------------\r\n\r\n"
+END
+
+// The alerts.  There is room for one line in the titles, and for about three below.
+STRINGTABLE
+BEGIN
+    IDS_ALERT_UPDATESTITLE  "Updates available"
+    IDS_ALERT_UPDATES       "You have mods with updates available."
+    IDS_ALERT_DONETITLE     "Installation complete"
+    IDS_ALERT_DONE          "%s was installed."         // Localize: %s is the title of a mod, also below
+    IDS_ALERT_DONEMANY      "%d mods were installed."
+    IDS_ALERT_FAILEDTITLE   "Installation failed"
+    IDS_ALERT_FAILED        "%s could not be installed."
+    IDS_ALERT_FAILEDMANY    "%d of %d mods could not be installed."
+END
+
+STRINGTABLE
+BEGIN
+    IDS_OPTIONS             "Options"
+    IDS_NOSKIN              "Built-in icons"
+    IDS_NOSKINAUTHOR        "Everaldo Coelho"           // NO Localize
+    IDS_LOG_NONE            "None"
+    IDS_LOG_ERROR           "Error"
+    IDS_LOG_VERBOSE         "Verbose"
+    IDS_OPT_NOTASK          "The option was saved, but the scheduled task %s could not be changed."
+    IDS_TRAYTIP             "TweAzA"
+    IDS_TRAYFIRSTTIP        "TweAzA is still running. Double-click this icon to open it again, or right-click it to exit."
+END
+
+// The Advanced tab.  There is not much room for the descriptions.
+STRINGTABLE
+BEGIN
+    IDS_ADV_USER            "Separate settings for your user account"
+    IDS_ADV_USERDESC        "The settings of this mod, and whether it is enabled, only apply to you. Other users of this computer are not affected."
+    IDS_ADV_LOGGING         "Debug logging"
+    IDS_ADV_LOGGINGDESC     "Can be useful for troubleshooting issues with the mod. Turn this on to display the Log tab."
+    IDS_ADV_LOGNONE         "None"
+    IDS_ADV_LOGMOD          "Mod logs"
+    IDS_ADV_LOGDETAILED     "Detailed debug logs"
+    IDS_ADV_MODSETTINGS     "Mod settings"
+    IDS_ADV_MODSETTINGSDESC "Easily export or share your mod settings. Click Load to display the current settings, or Save to replace them."
+    IDS_ADV_INVALIDDATA     "The text is not valid JSON data, or one of the values is too long. The settings have not been changed."
+    IDS_ADV_INCLUDE         "Custom inclusion list"
+    IDS_ADV_INCLUDEDESC     "Additional processes that the mod will target. One name or path per line, for example:\r\nnotepad.exe\r\nC:\\Windows\\system32\\*"
+    IDS_ADV_EXCLUDE         "Custom exclusion list"
+    IDS_ADV_EXCLUDEDESC     "Processes that the mod will not target, even if they are in one of the inclusion lists. One name or path per line."
+    IDS_ADV_CUSTOMONLY      "Ignore mod inclusion/exclusion lists"
+    IDS_ADV_CUSTOMONLYDESC  "Ignore the mod's process inclusion/exclusion lists and use only the custom lists above."
+    IDS_ADV_PATTERNS        "Consider inclusion list patterns for critical system processes"
+    IDS_ADV_PATTERNSDESC    "By default, critical system processes have to be in the list without patterns, e.g. critical.exe and not *.exe."
+END
+
+//
+// Command help.  Same ids as the commands.
+//
+STRINGTABLE
+BEGIN
+    IDM_FILE_NEWMOD         "Create a new mod"
+    IDM_FILE_INSTALL        "Install mods from source files on this computer"
+    IDM_FILE_NEWSEARCH      "Make a new search for mods"
+    IDM_FILE_CLOSE          "Closes the window."
+    IDM_FILE_EXIT           "Closes the window, and the icon in the notification area"
+
+    IDM_VIEW_NEWS           "See what is new in the mods and in Windhawk"
+    IDM_VIEW_MODS           "Organize all your installed mods"
+    IDM_VIEW_SEARCH         "Search for mods in the Windhawk catalog"
+    IDM_VIEW_QUEUE          "Monitor mods waiting to be installed"
+    IDM_VIEW_LEFTPANE       "Show or hide the left pane"
+    IDM_VIEW_MOREINFO       "Show or hide More Info of mod"
+    IDM_VIEW_ADVERT         "Show or hide the fake ad"
+    IDM_VIEW_MENUBAR        "Show or hide the menu bar. ALT shows it while it is hidden."
+    IDM_VIEW_STATUSBAR      "Show or hide the status bar"
+    IDM_VIEW_COMPACT        "Use small or large icons in the toolbar"
+    IDM_VIEW_COLUMNS        "Choose which columns to show in the list"
+    IDM_VIEW_REFRESH        "Get the latest news"
+
+    IDM_MOD_TOGGLE          "Enable or disable the selected mod"
+    IDM_MOD_EDIT            "Edit the source code of the selected mod"
+    IDM_MOD_FORK            "Create your own version of the selected mod"
+    IDM_MOD_COMPILE         "Compile and install your changes to the selected mod"
+    IDM_MOD_REMOVE          "Remove the selected mod"
+    IDM_MOD_UPDATE          "Install the latest version of the selected mod"
+    IDM_MOD_VERSIONS        "Choose which version of the selected mod to install"
+    IDM_MOD_HOLD            "Exclude the selected mod from updates"
+    IDM_MOD_QUEUE           "Add the checked mods to the queue"
+    IDM_MOD_INSTALL         "Install the checked mods right away"
+    IDM_INFO_QUEUE          "Add the selected mod to the queue"
+    IDM_INFO_INSTALL        "Install the selected mod right away"
+
+    IDM_TOOLS_CHECKUPDATES  "Check for new versions of Windhawk and installed mods"
+    IDM_TOOLS_UPDATEALL     "Update every mod that has a new version"
+    IDM_TOOLS_OPTIONS       "Change Windhawk options"
+
+    IDM_PACK_UPDATE         "Save your current settings in the selected modpack"
+    IDM_PACK_INSTALL        "Install the missing mods in the selected modpack"
+    IDM_PACK_RESTORE        "Restore the settings saved in the selected modpack"
+    IDM_PACK_OPEN           "Show the mods in the selected modpack"
+    IDM_PACK_NEWWITHMOD     "Create a new modpack with the selected mod"
+    IDM_PACK_NEW            "Create a group of mods that can be turned on and off together"
+    IDM_PACK_EDIT           "Edit the selected modpack"
+    IDM_PACK_EXPORT         "Export the selected modpack to a file"
+    IDM_PACK_IMPORT         "Import a modpack from a file"
+    IDM_PACK_DELETE         "Delete the selected modpack, but not the mods in it"
+    IDM_PACK_ENABLE         "Enable all mods in the selected modpack"
+    IDM_PACK_DISABLE        "Disable all mods in the selected modpack"
+    IDM_PACK_ENABLEONLY     "Enable the mods in the selected modpack, and disable all others"
+
+    IDM_QUEUE_START         "Install the checked items"
+    IDM_QUEUE_STOP          "Stop installing the items in the queue"
+    IDM_QUEUE_MOVEUP        "Move the selected item up"
+    IDM_QUEUE_MOVEDOWN      "Move the selected item down"
+    IDM_QUEUE_REMOVE        "Remove the selected item from the queue"
+    IDM_QUEUE_RETRY         "Try the selected item again"
+    IDM_QUEUE_DETAILS       "Show the compiler messages for the selected item"
+    IDM_QUEUE_CLEAR         "Clear the list of finished items"
+
+    IDM_SEARCH_NOW          "Start the search"
+    IDM_SEARCH_STOP         "Stop the search"
+
+    IDM_HELP_DISCUSS        "Discuss Windhawk with other users"
+    IDM_HELP_ABOUT          "Display program information, version number and copyright"
+END
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     0,9,0,0
+PRODUCTVERSION  0,9,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription",    "TweAzA Mod Manager"
+            VALUE "FileVersion",        "0.9a"
+            VALUE "InternalName",       "TweAzA"
+            VALUE "OriginalFilename",   "TWEAZA.EXE"
+            VALUE "ProductName",        "TweAzA"
+            VALUE "ProductVersion",     "0.9a"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

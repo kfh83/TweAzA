@@ -1,0 +1,12 @@
+# Visual Studio
+.vs/
+*.user
+*.aps
+
+# Output
+bin/
+obj/
+
+# setup/build.ps1 downloads and builds these
+setup/cache/
+setup/out/

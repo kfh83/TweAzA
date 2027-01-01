@@ -1,0 +1,42 @@
+# Builds the setup program, and installs it for real.  The computers that this runs on are
+# thrown away afterwards, see the warning in setup/test.ps1.
+name: Setup
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # The names have the hashes in them, so this is never out of date
+      - uses: actions/cache@v4
+        with:
+          path: setup/cache
+          key: setup-${{ hashFiles('setup/build.ps1') }}
+
+      - name: Build
+        shell: powershell
+        run: setup/build.ps1
+
+      - name: Install and uninstall
+        shell: powershell
+        run: setup/test.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'windows-2022'
+        with:
+          name: TweAzA_Setup
+          path: setup/out/TweAzA_Setup.exe

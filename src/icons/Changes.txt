@@ -1,0 +1,60 @@
+The icons in this folder are from the Crystal Project by Everaldo Coelho and
+Yellowicon, except for app.ico. See "Crystal Project.txt" for the original
+notice. They are licensed under the GNU Lesser General Public License, and so are
+the changes below. The license is in LGPL-2.1.txt.
+
+This license is only for these icons, not for TweAzA itself. app.ico is its own
+icon and has the same license as the program.
+
+The original PNG files are from
+https://github.com/niko-yanev/crystal-project
+(commit 52bf5069500dbe7b6046a8b026cfb2c3f72e5609)
+
+Changes, made for TweAzA on December 31, 2026:
+
+- Every icon is a single ICO file now, with 16, 24, 32 and 48 pixels. Where the
+  original has no 48 pixels, that one was made from the 128 pixels.
+- ready.ico, notready.ico, notconnected.ico, connecting.ico and connected.ico only
+  have 16 pixels in the original. The larger sizes have the same picture in the
+  middle.
+- newmod.ico is actions/agt_softwareD.png with actions/edit_add.png on top of it.
+- mywindhawk.ico is filesystems/folder.png with the TweAzA logo by kfh83 on top of it.
+- starempty.ico and starhalf.ico are filesystems/favorites.png, with all or half of
+  it in gray.
+
+Where the others are from:
+
+    addtoqueue.ico    actions/edit_add.png
+    alertdone.ico     actions/agt_action_success.png
+    alertfailed.ico   actions/messagebox_critical.png
+    alertupdates.ico  actions/agt_update-product.png
+    clear.ico         actions/edittrash.png
+    compile.ico       apps/package_utilities.png
+    connected.ico     actions/signal-1.png
+    connecting.ico    actions/signal-3.png
+    edit.ico          actions/edit.png
+    folder.ico        filesystems/folder.png
+    folderopen.ico    actions/fileopen.png
+    fork.ico          actions/editcopy.png
+    info.ico          actions/info.png
+    install.ico       apps/ark.png
+    mod.ico           actions/agt_softwareD.png
+    movedown.ico      actions/down.png
+    moveup.ico        actions/up.png
+    newpack.ico       actions/folder_new.png
+    news.ico          apps/konqsidebar_news.png
+    newsearch.ico     apps/kfind.png
+    noconnection.ico  apps/error.png
+    notconnected.ico  actions/signal-4.png
+    notready.ico      actions/redled.png
+    queue.ico         actions/todo.png
+    ready.ico         actions/greenled.png
+    refresh.ico       actions/reload.png
+    remove.ico        actions/button_cancel.png
+    retry.ico         actions/redo.png
+    search.ico        actions/viewmag.png
+    searchfield.ico   actions/view_sidetree.png
+    star.ico          filesystems/favorites.png
+    start.ico         actions/player_play.png
+    stop.ico          actions/player_stop.png
+    update.ico        actions/agt_update-product.png

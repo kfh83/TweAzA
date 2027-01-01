@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files\Icons">
+      <UniqueIdentifier>{2D0E9A51-7C36-4B1F-9E48-A3F5B6C70D12}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="about.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="advert.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="alert.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="advanced.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="water.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="catalog.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="columns.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="compiler.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="cwndproc.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="editor.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="filesdlg.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="modfile.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="download.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="feed.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="frame.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="frameart.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="newsview.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="html.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="json.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="library.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="log.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="md4c\md4c.c"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="main.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="menubar.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="mod.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="modset.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="modsrc.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="modver.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="windhawk.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="yaml.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="modsview.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="moreinfo.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="options.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="packdlg.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="packfile.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="pane.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="precomp.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="queue.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="queueview.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="readme.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="file.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="installer.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="profile.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="searchview.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="settings.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="toolprev.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="tray.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="setval.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="license.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="skin.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="skinart.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="skindlg.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="splitvw.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="util.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="packrev.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="versdlg.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="about.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="advert.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="alert.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="advanced.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="packrev.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="versdlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="water.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="catalog.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="columns.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="compiler.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="cwndproc.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="editor.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="filesdlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="modfile.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="download.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="feed.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="frame.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="html.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="json.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="library.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="log.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="md4c\md4c.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="menubar.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="mod.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="modset.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="modsrc.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="modver.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="windhawk.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="yaml.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="moreinfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="options.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="packdlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="packfile.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="pane.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="precomp.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="queue.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="readme.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="resource.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="file.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="installer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="profile.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="settings.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="toolprev.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="tray.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="setval.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="license.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="skin.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="skinart.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="skindlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="splitvw.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="util.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="views.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="TweAzA.rc"><Filter>Resource Files</Filter></ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="about.bmp"><Filter>Resource Files</Filter></Image>
+    <Image Include="advert.bmp"><Filter>Resource Files</Filter></Image>
+    <Image Include="alertdone.bmp"><Filter>Resource Files</Filter></Image>
+    <Image Include="alertfailed.bmp"><Filter>Resource Files</Filter></Image>
+    <Image Include="alertupdates.bmp"><Filter>Resource Files</Filter></Image>
+    <Image Include="icons\alertdone.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\alertfailed.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\alertupdates.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\addtoqueue.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\app.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\clear.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\compile.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\edit.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\folder.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\folderopen.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\fork.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\notconnected.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\connecting.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\connected.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\noconnection.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\ready.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\notready.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\info.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\install.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\mod.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\movedown.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\moveup.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\mywindhawk.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\newmod.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\newpack.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\news.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\newsearch.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\queue.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\refresh.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\remove.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\retry.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\search.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\searchfield.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\star.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\starempty.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\starhalf.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\start.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\stop.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <Image Include="icons\update.ico"><Filter>Resource Files\Icons</Filter></Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.manifest"><Filter>Resource Files</Filter></None>
+    <None Include="newmod.wh.cpp"><Filter>Resource Files</Filter></None>
+    <None Include="..\LICENSE"><Filter>Resource Files</Filter></None>
+    <None Include="md4c\LICENSE.md"><Filter>Resource Files</Filter></None>
+  </ItemGroup>
+</Project>
