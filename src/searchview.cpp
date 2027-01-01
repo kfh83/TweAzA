@@ -608,7 +608,7 @@ void CSearchView::v_GetStatusText(LPTSTR pszText, int cchText)
 
 void CSearchView::v_SetFocus()
 {
-    SetFocus(IsPaneVisible(SP_LEFT) ? GetDlgItem(_form.GetWindow(), IDC_SEARCHTEXT) : _hwndList);
+    SetFocus(IsPaneShown(SP_LEFT) ? GetDlgItem(_form.GetWindow(), IDC_SEARCHTEXT) : _hwndList);
 }
 
 const CATALOGMOD *CSearchView::_GetItem(int iItem)

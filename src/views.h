@@ -254,6 +254,10 @@ public:
     CSearchView();
 
     void SetSearchText(LPCTSTR pszText) { _szShow[0] = TEXT('\0'); _form.SetSearchText(pszText); }
+    void GetSearchText(LPTSTR pszText, int cchText) const
+    {
+        GetDlgItemText(_form.GetWindow(), IDC_SEARCHTEXT, pszText, cchText);
+    }
     BOOL IsSearchText(HWND hwnd) const { return hwnd == GetDlgItem(_form.GetWindow(), IDC_SEARCHTEXT); }
 
     // Searches for a mod from the catalog and selects it, now or when the catalog is

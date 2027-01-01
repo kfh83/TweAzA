@@ -9,7 +9,8 @@
 
 CMenuBar *CMenuBar::s_pmbTracking = NULL;
 
-CMenuBar::CMenuBar() : _hwnd(NULL), _hwndOwner(NULL), _hmenu(NULL), _hfont(NULL),
+CMenuBar::CMenuBar() : _hwnd(NULL), _hwndOwner(NULL), _hmenu(NULL), _hmenuCompact(NULL),
+                       _hmenuBar(NULL), _cxFull(0), _chSubmenu(0), _hfont(NULL),
                        _hTheme(NULL), _cItems(0), _iTextColor(-1), _fAccessKeys(FALSE), _fActive(FALSE),
                        _fTracking(FALSE), _fKeyboardMode(FALSE),
                        _iOpen(-1), _iNext(-1), _fNextKeyboard(FALSE), _fEscape(FALSE),
@@ -21,6 +22,16 @@ CMenuBar::CMenuBar() : _hwnd(NULL), _hwndOwner(NULL), _hmenu(NULL), _hfont(NULL)
 CMenuBar::~CMenuBar()
 {
     // n.b. the toolbar is gone already, it goes away with the owner
+    if (_hmenuCompact)
+    {
+        // The submenus would go away with it, but they belong to the other one
+        HMENU hmenuPopup = GetSubMenu(_hmenuCompact, 0);
+        while (hmenuPopup && RemoveMenu(hmenuPopup, 0, MF_BYPOSITION))
+        {
+            // keep going until they are all gone
+        }
+        DestroyMenu(_hmenuCompact);
+    }
     if (_hmenu)
     {
         DestroyMenu(_hmenu);
@@ -46,7 +57,7 @@ BOOL CMenuBar::Create(HWND hwndOwner, UINT idMenu, UINT idControl)
                           WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | TBSTYLE_FLAT |
                           CCS_NODIVIDER | CCS_NORESIZE | CCS_NOPARENTALIGN,
                           0, hwndOwner, idControl);
-    if (!_hmenu || !_hwnd)
+    if (!_hmenu || !_hwnd || !_CreateCompactMenu())
     {
         return FALSE;
     }
@@ -57,12 +68,50 @@ BOOL CMenuBar::Create(HWND hwndOwner, UINT idMenu, UINT idControl)
     SendMessage(_hwnd, TB_SETPADDING, 0,
                 MAKELPARAM(ScaleX(CX_ITEMPADDING), ScaleX(CY_ITEMPADDING)));
     _ShowAccessKeys(FALSE);
+    _hmenuBar = _hmenu;
 
-    _cItems = GetMenuItemCount(_hmenu);
+    OnThemeChanged();
+    UpdateFont();
+    return TRUE;
+}
+
+BOOL CMenuBar::_CreateCompactMenu()
+{
+    HMENU hmenuPopup = CreatePopupMenu();
+    _hmenuCompact = CreateMenu();
+    if (!hmenuPopup || !_hmenuCompact)
+    {
+        if (hmenuPopup)
+        {
+            DestroyMenu(hmenuPopup);
+        }
+        return FALSE;
+    }
+
+    TCHAR szText[40];
+    for (int i = 0; i < GetMenuItemCount(_hmenu); i++)
+    {
+        GetMenuString(_hmenu, i, szText, ARRAYSIZE(szText), MF_BYPOSITION);
+        AppendMenu(hmenuPopup, MF_POPUP, (UINT_PTR)GetSubMenu(_hmenu, i), szText);
+    }
+    LoadString(g_hinst, IDS_MENU, szText, ARRAYSIZE(szText));
+    return AppendMenu(_hmenuCompact, MF_POPUP, (UINT_PTR)hmenuPopup, szText);
+}
+
+// Replaces the buttons with the menus of this one
+void CMenuBar::_FillBar(HMENU hmenuBar)
+{
+    while (SendMessage(_hwnd, TB_DELETEBUTTON, 0, 0))
+    {
+        // keep going until they are all gone
+    }
+
+    _hmenuBar = hmenuBar;
+    _cItems = GetMenuItemCount(_hmenuBar);
     for (int i = 0; i < _cItems; i++)
     {
         TCHAR szText[40];
-        GetMenuString(_hmenu, i, szText, ARRAYSIZE(szText), MF_BYPOSITION);
+        GetMenuString(_hmenuBar, i, szText, ARRAYSIZE(szText), MF_BYPOSITION);
 
         // A drop down button opens as soon as the mouse button is down
         TBBUTTON tbb = { 0 };
@@ -73,10 +122,18 @@ BOOL CMenuBar::Create(HWND hwndOwner, UINT idMenu, UINT idControl)
         tbb.iString   = (INT_PTR)szText;
         SendMessage(_hwnd, TB_ADDBUTTONS, 1, (LPARAM)&tbb);
     }
+    SendMessage(_hwnd, TB_AUTOSIZE, 0, 0);
+}
 
-    OnThemeChanged();
-    UpdateFont();
-    return TRUE;
+// n.b. not while one of them is open, the numbers would be different ones then
+void CMenuBar::SetCompact(BOOL fCompact)
+{
+    HMENU hmenuBar = fCompact ? _hmenuCompact : _hmenu;
+    if (hmenuBar != _hmenuBar && !_fTracking)
+    {
+        OnDeactivate();
+        _FillBar(hmenuBar);
+    }
 }
 
 void CMenuBar::OnThemeChanged()
@@ -117,7 +174,17 @@ void CMenuBar::UpdateFont()
     }
 
     _ShowAccessKeys(_fKeyboardMode);
-    SendMessage(_hwnd, TB_AUTOSIZE, 0, 0);
+
+    // All of the menus have to be there for a moment to find this out
+    SIZE siz = { 0 };
+    HMENU hmenuBar = _hmenuBar;
+    _FillBar(_hmenu);
+    SendMessage(_hwnd, TB_GETMAXSIZE, 0, (LPARAM)&siz);
+    _cxFull = siz.cx;
+    if (hmenuBar != _hmenu)
+    {
+        _FillBar(hmenuBar);
+    }
 }
 
 //***   CMenuBar::OnCustomDraw
@@ -180,7 +247,7 @@ LRESULT CMenuBar::OnCustomDraw(LPNMTBCUSTOMDRAW ptbcd)
 
             // n.b. the toolbar would put the text a pixel too low
             TCHAR szText[40];
-            GetMenuString(_hmenu, (UINT)(ptbcd->nmcd.dwItemSpec - IDM_MENUBARFIRST),
+            GetMenuString(_hmenuBar, (UINT)(ptbcd->nmcd.dwItemSpec - IDM_MENUBARFIRST),
                           szText, ARRAYSIZE(szText), MF_BYPOSITION);
 
             UINT uFormat = DT_CENTER | DT_VCENTER | DT_SINGLELINE |
@@ -255,9 +322,26 @@ int CMenuBar::_GetNextItem(int iItem, UINT vk)
 }
 
 // returns:
-//      index of the menu with this access key, or -1 if there is none
+//      index of the menu with this access key, or -1 if there is none.  In the compact
+//      menu _TrackMenu goes on to the submenu that has it.
 int CMenuBar::_FindAccessKey(TCHAR ch)
 {
+    if (_hmenuBar == _hmenuCompact)
+    {
+        for (int i = 0; i < GetMenuItemCount(_hmenu); i++)
+        {
+            TCHAR szText[40];
+            GetMenuString(_hmenu, i, szText, ARRAYSIZE(szText), MF_BYPOSITION);
+            LPCTSTR psz = StrChr(szText, TEXT('&'));
+            if (psz && ChrCmpI(psz[1], ch) == 0)
+            {
+                _chSubmenu = ch;
+                return 0;
+            }
+        }
+        return -1;
+    }
+
     UINT id;
     return SendMessage(_hwnd, TB_MAPACCELERATOR, ch, (LPARAM)&id) ? (int)(id - IDM_MENUBARFIRST) : -1;
 }
@@ -439,14 +523,20 @@ void CMenuBar::_TrackMenu(int iItem, BOOL fKeyboard, UINT uFlags)
         uFlags |= TPM_RIGHTALIGN;
     }
 
-    if (fKeyboard)
+    if (fKeyboard && _chSubmenu)
+    {
+        // The same as if the user had pressed it in there
+        PostMessage(_hwndOwner, WM_CHAR, _chSubmenu, 0);
+    }
+    else if (fKeyboard)
     {
         // The menu picks this up and selects the first command
         PostMessage(_hwndOwner, WM_KEYDOWN, VK_DOWN, 0);
     }
+    _chSubmenu = 0;
 
     SendMessage(_hwnd, TB_PRESSBUTTON, IDM_MENUBARFIRST + iItem, TRUE);
-    TrackPopupMenuEx(GetSubMenu(_hmenu, iItem), uFlags | TPM_VERTICAL,
+    TrackPopupMenuEx(GetSubMenu(_hmenuBar, iItem), uFlags | TPM_VERTICAL,
                      x, tpm.rcExclude.bottom, _hwndOwner, &tpm);
     SendMessage(_hwnd, TB_PRESSBUTTON, IDM_MENUBARFIRST + iItem, FALSE);
 }
@@ -457,7 +547,7 @@ void CMenuBar::OnMenuSelect(UINT uFlags, HMENU hmenu)
     if (hmenu)
     {
         _fOnSubmenu = (uFlags & MF_POPUP) && !(uFlags & (MF_GRAYED | MF_DISABLED));
-        _fInSubmenu = (hmenu != GetSubMenu(_hmenu, _iOpen));
+        _fInSubmenu = (hmenu != GetSubMenu(_hmenuBar, _iOpen));
     }
 }
 
@@ -526,7 +616,7 @@ BOOL CMenuBar::_OnMenuMessage(const MSG *pmsg)
         {
         case VK_LEFT:
         case VK_RIGHT:
-            if ((pmsg->wParam == VK_LEFT) ? _fInSubmenu : _fOnSubmenu)
+            if (_cItems < 2 || ((pmsg->wParam == VK_LEFT) ? _fInSubmenu : _fOnSubmenu))
             {
                 break;
             }

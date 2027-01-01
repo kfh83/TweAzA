@@ -129,6 +129,7 @@
 #define IDS_NEWS                    111
 #define IDS_ADVERTISEMENT           112
 #define IDS_SEARCHMYMODS            113
+#define IDS_MENU                    114
 
 #define IDS_NEWMOD                  120
 #define IDS_EDIT                    121

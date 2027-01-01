@@ -90,6 +90,8 @@ protected:
     void _UpdatePlaces();
     void _AddBand(int iBand, UINT id, HWND hwndChild, UINT fStyle, LPCTSTR pszText);
     void _UpdateBand(UINT id, HWND hwndTB);
+    void _UpdateOverflow();
+    void _ShowOverflow(const NMREBARCHEVRON *pnmrc);
     BOOL _CreateStatusBar();
     BOOL _IsPartVisible(int iPart);
     void _SetStatusParts();
@@ -141,6 +143,7 @@ protected:
     void _GetInnerRect(RECT *prc);
     void _GetCaptionRect(RECT *prc);
     void _InvalidateCaption();
+    int _GetCaptionRight();
     void _PositionMenuBar();
     void _DrawCaption(HDC hdc);
     void _DrawFrame(HDC hdc, const RECT *prcPaint);
@@ -149,6 +152,7 @@ protected:
     BOOL _GetTabRowRect(RECT *prc);
     void _DrawRebar(HDC hdc);
     LRESULT _DrawBand(const NMCUSTOMDRAW *pnmcd);
+    void _DrawOverflowButton(HDC hdc, UINT id);
     BOOL _IsStatusSkinned();
     BOOL _IsStatusFixed();
     int _GetStatusHeight();
@@ -167,6 +171,7 @@ protected:
     void _GetEdgeRect(RECT *prc);
     void _OnPaint();
     void _Layout();
+    void _SizeQuickSearch();
     void _SetView(int iView);
     static LPCTSTR s_GetPaneOption(int iView, int iPane);
     void _LoadPanes();

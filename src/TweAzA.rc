@@ -774,6 +774,7 @@ BEGIN
     IDS_FINISHED            "Finished"
     IDS_SEARCHFOR           "Search for:"
     IDS_SEARCHMYMODS        "Search my mods:"
+    IDS_MENU                "Menu"                      // in a narrow window, with all of the menus in it
     IDS_TITLEFORMAT         "TweAzA - [%s]"             // Localize: %s is the name of the view
 
     IDS_NEWMOD              "New Mod"

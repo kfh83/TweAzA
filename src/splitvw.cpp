@@ -7,6 +7,7 @@
 #define CX_LEFTMIN          120
 #define CX_RIGHTMIN         200
 #define CY_PANEMIN          80
+#define CY_BOTTOMROOM       130     // with less than this there is only the top pane
 
 const TCHAR c_szViewClass[] = TEXT("TweAzAView");
 
@@ -69,7 +70,8 @@ void CSplitView::ShowPane(int iPane, BOOL fShow)
 //  CSplitView::_GetPaneRects
 //
 //  Arguments:  prgrc   =   Receives SP_MAX rectangles in client coordinates.
-//                          Hidden panes get an empty rectangle.
+//                          Hidden panes get an empty rectangle, and so do the
+//                          ones that there is no room for.
 //
 //  Returns:    <none>
 //
@@ -91,7 +93,7 @@ void CSplitView::_GetPaneRects(RECT *prgrc)
     SetRectEmpty(&prgrc[SP_BOTTOM]);
     SetRectEmpty(&prgrc[SP_AD]);
 
-    if (IsPaneVisible(SP_LEFT))
+    if (IsPaneVisible(SP_LEFT) && rc.right >= ScaleX(CX_LEFTMIN + CX_RIGHTMIN) + cxSplitter)
     {
         int cx = min(_cxLeft, rc.right - ScaleX(CX_RIGHTMIN));
         cx = max(cx, ScaleX(CX_LEFTMIN));
@@ -110,7 +112,7 @@ void CSplitView::_GetPaneRects(RECT *prgrc)
         }
     }
 
-    if (IsPaneVisible(SP_BOTTOM))
+    if (IsPaneVisible(SP_BOTTOM) && rc.bottom >= ScaleX(CY_PANEMIN + CY_BOTTOMROOM) + cxSplitter)
     {
         int cy = min(_cyBottom, rc.bottom - cxSplitter - ScaleX(CY_PANEMIN));
         cy = max(cy, ScaleX(CY_PANEMIN));
@@ -127,10 +129,20 @@ void CSplitView::_Layout()
     RECT rgrc[SP_MAX];
     _GetPaneRects(rgrc);
 
+    // Same reason as in ShowPane, this is for the ones that there is no room for
+    HWND hwndFocus = GetFocus();
+    for (int i = 0; i < SP_MAX; i++)
+    {
+        if (i != SP_TOP && IsPaneShown(i) && IsRectEmpty(&rgrc[i]) && IsChild(_rghwndPane[i], hwndFocus))
+        {
+            SetFocus(_rghwndPane[SP_TOP]);
+        }
+    }
+
     HDWP hdwp = BeginDeferWindowPos(SP_MAX);
     for (int i = 0; i < SP_MAX && hdwp; i++)
     {
-        if (IsPaneVisible(i) && (i != SP_AD || !IsRectEmpty(&rgrc[i])))
+        if (IsPaneVisible(i) && (i == SP_TOP || !IsRectEmpty(&rgrc[i])))
         {
             hdwp = DeferWindowPos(hdwp, _rghwndPane[i], NULL,
                                   rgrc[i].left, rgrc[i].top,

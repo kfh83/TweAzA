@@ -193,22 +193,57 @@ void CFrame::_InvalidateCaption()
     InvalidateRect(_menubar.GetWindow(), NULL, FALSE);
 }
 
-// In the title bar, behind the longest title
+// returns:
+//      where the buttons on the right side of the title bar start
+int CFrame::_GetCaptionRight()
+{
+    RECT rcFrame;
+    GetClientRect(_hwnd, &rcFrame);
+    int xRight = rcFrame.right;
+    for (int i = 0; i < SKB_MAX; i++)
+    {
+        RECT rcButton;
+        g_skin.GetButtonRect(i, &rcFrame, &rcButton);
+        if (rcButton.left > rcFrame.right / 2)
+        {
+            xRight = min(xRight, rcButton.left);
+        }
+    }
+    return xRight;
+}
+
+// In the title bar it is behind the longest title, as long as there is room for that.  Without
+// a frame from the skin it is a band, and the rebar knows where it goes.
 void CFrame::_PositionMenuBar()
 {
-    if (_fFramed)
+    RECT rc;
+    _GetInnerRect(&rc);
+    if (!_fFramed)
     {
-        RECT rcCaption;
-        POINT pt;
-        SIZE siz = { 0 };
-        HWND hwndMenu = _menubar.GetWindow();
-        _GetCaptionRect(&rcCaption);
-        g_skin.GetTitlePos(&pt);
-        SendMessage(hwndMenu, TB_GETMAXSIZE, 0, (LPARAM)&siz);
+        _menubar.SetCompact(_menubar.GetFullWidth() > rc.right - rc.left);
+        return;
+    }
 
-        int cy = min(siz.cy, rcCaption.bottom);
-        SetWindowPos(hwndMenu, HWND_TOP, pt.x + _cxTitle + ScaleX(CX_MENUGAP), (rcCaption.bottom - cy) / 2,
-                     siz.cx, cy, SWP_NOACTIVATE);
+    POINT pt;
+    SIZE siz = { 0 };
+    HWND hwndMenu = _menubar.GetWindow();
+    _GetCaptionRect(&rc);
+    g_skin.GetTitlePos(&pt);
+    int x = pt.x + _cxTitle + ScaleX(CX_MENUGAP);
+    int xRight = _GetCaptionRight();
+    _menubar.SetCompact(x + _menubar.GetFullWidth() > xRight);
+    SendMessage(hwndMenu, TB_GETMAXSIZE, 0, (LPARAM)&siz);
+
+    // n.b. the title ends where the menu starts, see _DrawCaption
+    RECT rcOld;
+    GetWindowRect(hwndMenu, &rcOld);
+    MapWindowRect(HWND_DESKTOP, _hwnd, &rcOld);
+    x = max(min(x, xRight - siz.cx), pt.x);
+    int cy = min(siz.cy, rc.bottom);
+    SetWindowPos(hwndMenu, HWND_TOP, x, (rc.bottom - cy) / 2, siz.cx, cy, SWP_NOACTIVATE);
+    if (rcOld.left != x || rcOld.right != x + siz.cx)
+    {
+        _InvalidateCaption();
     }
 }
 
@@ -233,13 +268,16 @@ void CFrame::_DrawCaption(HDC hdc)
             iState = SKBS_HOVER;
         }
         g_skin.DrawButton(hdc, i, iState, IsZoomed(_hwnd), &rcFrame);
+    }
 
-        RECT rcButton;
-        g_skin.GetButtonRect(i, &rcFrame, &rcButton);
-        if (rcButton.left > rcFrame.right / 2)
-        {
-            rc.right = min(rc.right, rcButton.left);
-        }
+    rc.right = _GetCaptionRight();
+    HWND hwndMenu = _menubar.GetWindow();
+    if (GetWindowStyle(hwndMenu) & WS_VISIBLE)
+    {
+        RECT rcMenu;
+        GetWindowRect(hwndMenu, &rcMenu);
+        MapWindowRect(HWND_DESKTOP, _hwnd, &rcMenu);
+        rc.right = min(rc.right, rcMenu.left);
     }
 
     POINT pt;
@@ -578,7 +616,57 @@ LRESULT CFrame::_DrawBand(const NMCUSTOMDRAW *pnmcd)
         SetTextColor(hdc, clrOld);
         SelectFont(hdc, hfontOld);
     }
+    else if (pnmcd->dwItemSpec == BAND_PLACES || pnmcd->dwItemSpec == BAND_TOOLS)
+    {
+        _DrawOverflowButton(pnmcd->hdc, (UINT)pnmcd->dwItemSpec);
+    }
     return CDRF_SKIPDEFAULT;
+}
+
+// The one for the buttons that there is no room for, if there is one.  See _ShowOverflow.
+void CFrame::_DrawOverflowButton(HDC hdc, UINT id)
+{
+    REBARBANDINFO rbbi = { 0 };
+    rbbi.cbSize = sizeof(rbbi);
+    rbbi.fMask  = RBBIM_CHEVRONLOCATION | RBBIM_CHEVRONSTATE;
+    if (!SendMessage(_hwndRebar, RB_GETBANDINFO, SendMessage(_hwndRebar, RB_IDTOINDEX, id, 0), (LPARAM)&rbbi) ||
+        (rbbi.uChevronState & STATE_SYSTEM_INVISIBLE) || IsRectEmpty(&rbbi.rcChevronLocation))
+    {
+        return;
+    }
+
+    // n.b. the tabs have their own background, the normal buttons don't go with it
+    RECT rc = rbbi.rcChevronLocation;
+    BOOL fTabs = (id == BAND_PLACES && g_skin.HasGroup(SKG_TABS));
+    BOOL fPressed = (rbbi.uChevronState & STATE_SYSTEM_PRESSED) != 0;
+    BOOL fHot = (rbbi.uChevronState & STATE_SYSTEM_HOTTRACKED) != 0;
+    if ((fPressed || fHot) && !fTabs && g_skin.HasGroup(SKG_TOOLBAR))
+    {
+        g_skin.DrawStrip(hdc, fPressed ? SKS_BUTTONPRESSED : SKS_BUTTONHOVER, &rc);
+    }
+    else if (fPressed || fHot)
+    {
+        FrameRect(hdc, &rc, g_skin.GetBrush(fTabs ? SKC_TABTEXT : SKC_BORDER));
+    }
+
+    // Same as the one of the system, two arrows that are two pixels wide
+    HPEN hpen = CreatePen(PS_SOLID, 1, g_skin.GetColor(fTabs ? SKC_TABTEXT : SKC_TOOLBARTEXT));
+    if (hpen)
+    {
+        HPEN hpenOld = SelectPen(hdc, hpen);
+        int cxy = ScaleX(2);
+        int x = (rc.left + rc.right) / 2 - 2 * cxy;
+        int y = (rc.top + rc.bottom) / 2;
+        for (int i = 0; i < 4; i++)
+        {
+            int xArrow = x + (i / 2) * 2 * cxy + (i & 1);
+            MoveToEx(hdc, xArrow, y - cxy, NULL);
+            LineTo(hdc, xArrow + cxy, y);
+            LineTo(hdc, xArrow - 1, y + cxy + 1);
+        }
+        SelectPen(hdc, hpenOld);
+        DeletePen(hpen);
+    }
 }
 
 // What is behind a toolbar, which has the size of its buttons only

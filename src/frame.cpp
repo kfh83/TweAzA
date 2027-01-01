@@ -15,9 +15,11 @@
 
 #define CX_FRAME            920     // all of these are at 96 DPI
 #define CY_FRAME            660
-#define CX_FRAMEMIN         760     // room for the readme and the search form,
-#define CY_FRAMEMIN         560     // but still fits on an 800x600 screen
+#define CX_FRAMEMIN         250     // not everything is there anymore at this size, see
+#define CY_FRAMEMIN         220     // CMenuBar::SetCompact and CSplitView::_GetPaneRects
 #define CX_QUICKSEARCH      186
+#define CX_QUICKSEARCHMIN   80      // with less than this there is none
+#define CX_BANDBORDERS      12      // around the two bands in that row
 #define CX_QUICKSEARCHGAP   6       // between the edit and the edge of the frame
 #define CX_CONNECTIONPART   120
 #define CX_VIEWPART         175
@@ -25,6 +27,7 @@
 #define CX_PROGRESSPART     80
 #define CX_ENGINEPART       105
 #define CX_NOWINDHAWKPART   165     // the same one, there is more to say then
+#define CX_ENGINEICONPART   40      // what is always left of it, next to the size grip
 #define CX_STATUSTEXT       2       // in front of the text, same as the status bar does it
 
 // NO Localize: where Help > Discuss goes
@@ -529,6 +532,108 @@ void CFrame::_AddBand(int iBand, UINT id, HWND hwndChild, UINT fStyle, LPCTSTR p
     SendMessage(_hwndRebar, RB_INSERTBAND, iBand, (LPARAM)&rbbi);
 }
 
+// returns:
+//      how wide the toolbar has to be for all of its buttons
+static int _GetToolbarWidth(HWND hwndTB)
+{
+    // n.b. TB_GETMAXSIZE doesn't know the indent of a skin.  This fails for a button that
+    // is hidden.
+    RECT rc;
+    for (int i = (int)SendMessage(hwndTB, TB_BUTTONCOUNT, 0, 0) - 1; i >= 0; i--)
+    {
+        if (SendMessage(hwndTB, TB_GETITEMRECT, i, (LPARAM)&rc))
+        {
+            return rc.right;
+        }
+    }
+    return 0;
+}
+
+// The rebar adds a button for the rest if a toolbar gets less than this.  Call it after every
+// change of the buttons.
+void CFrame::_UpdateOverflow()
+{
+    const struct
+    {
+        UINT    id;
+        HWND    hwndTB;
+    } rgBands[] =
+    {
+        { BAND_PLACES,  _hwndPlaces },
+        { BAND_TOOLS,   _hwndTools },
+    };
+    for (int i = 0; i < ARRAYSIZE(rgBands); i++)
+    {
+        WPARAM iBand = SendMessage(_hwndRebar, RB_IDTOINDEX, rgBands[i].id, 0);
+        UINT cxIdeal = _GetToolbarWidth(rgBands[i].hwndTB);
+        REBARBANDINFO rbbi = { 0 };
+        rbbi.cbSize = sizeof(rbbi);
+        rbbi.fMask  = RBBIM_IDEALSIZE;
+        if (SendMessage(_hwndRebar, RB_GETBANDINFO, iBand, (LPARAM)&rbbi) && rbbi.cxIdeal != cxIdeal)
+        {
+            rbbi.cxIdeal = cxIdeal;
+            SendMessage(_hwndRebar, RB_SETBANDINFO, iBand, (LPARAM)&rbbi);
+        }
+    }
+}
+
+// A menu with the buttons that there is no room for
+void CFrame::_ShowOverflow(const NMREBARCHEVRON *pnmrc)
+{
+    HWND hwndTB = (pnmrc->wID == BAND_PLACES) ? _hwndPlaces : _hwndTools;
+    HMENU hmenu = CreatePopupMenu();
+    if (!hmenu)
+    {
+        return;
+    }
+
+    RECT rcClient;
+    GetClientRect(hwndTB, &rcClient);
+    BOOL fSeparator = FALSE;
+    int cButtons = (int)SendMessage(hwndTB, TB_BUTTONCOUNT, 0, 0);
+    for (int i = 0; i < cButtons; i++)
+    {
+        TBBUTTON tbb;
+        RECT rc;
+        if (!SendMessage(hwndTB, TB_GETBUTTON, i, (LPARAM)&tbb) || (tbb.fsState & TBSTATE_HIDDEN) ||
+            !SendMessage(hwndTB, TB_GETITEMRECT, i, (LPARAM)&rc) || rc.right <= rcClient.right)
+        {
+            continue;
+        }
+        if (tbb.fsStyle & BTNS_SEP)
+        {
+            // Not as the first or the last one
+            fSeparator = GetMenuItemCount(hmenu) > 0;
+            continue;
+        }
+        if (fSeparator)
+        {
+            AppendMenu(hmenu, MF_SEPARATOR, 0, NULL);
+            fSeparator = FALSE;
+        }
+
+        TCHAR szText[80];
+        TBBUTTONINFO tbbi = { 0 };
+        tbbi.cbSize  = sizeof(tbbi);
+        tbbi.dwMask  = TBIF_TEXT;
+        tbbi.pszText = szText;
+        tbbi.cchText = ARRAYSIZE(szText);
+        szText[0] = TEXT('\0');
+        SendMessage(hwndTB, TB_GETBUTTONINFO, tbb.idCommand, (LPARAM)&tbbi);
+        AppendMenu(hmenu, MF_STRING | ((tbb.fsState & TBSTATE_ENABLED) ? MF_ENABLED : MF_GRAYED) |
+                          ((tbb.fsState & TBSTATE_CHECKED) ? MF_CHECKED : MF_UNCHECKED),
+                   tbb.idCommand, szText);
+    }
+
+    TPMPARAMS tpm;
+    tpm.cbSize    = sizeof(tpm);
+    tpm.rcExclude = pnmrc->rc;
+    MapWindowRect(_hwndRebar, HWND_DESKTOP, &tpm.rcExclude);
+    TrackPopupMenuEx(hmenu, TPM_LEFTALIGN | TPM_VERTICAL, tpm.rcExclude.left, tpm.rcExclude.bottom,
+                     _hwnd, &tpm);
+    DestroyMenu(hmenu);
+}
+
 // Makes a band as high as the buttons of the toolbar in it
 void CFrame::_UpdateBand(UINT id, HWND hwndTB)
 {
@@ -598,9 +703,9 @@ BOOL CFrame::_CreateBars()
     LoadString(g_hinst, IDS_SEARCHFOR, szText, ARRAYSIZE(szText));
 
     _AddBand(-1, BAND_MENU, _menubar.GetWindow(), 0, NULL);
-    _AddBand(-1, BAND_PLACES, _hwndPlaces, RBBS_BREAK, NULL);
+    _AddBand(-1, BAND_PLACES, _hwndPlaces, RBBS_BREAK | RBBS_USECHEVRON, NULL);
     _AddBand(-1, BAND_QUICKSEARCH, _hwndQuickSearch, 0, szText);
-    _AddBand(-1, BAND_TOOLS, _hwndTools, RBBS_BREAK, NULL);
+    _AddBand(-1, BAND_TOOLS, _hwndTools, RBBS_BREAK | RBBS_USECHEVRON, NULL);
     SetWindowSubclass(_hwndRebar, s_RebarProc, 0, (DWORD_PTR)this);
 
     _UpdateBand(BAND_MENU, _menubar.GetWindow());
@@ -702,6 +807,9 @@ void CFrame::_SetStatusParts()
             {
                 x = max(x, xSlack);
             }
+
+            // In a narrow window the last ones get cut off, but not the light
+            x = min(x, max(rc.right - ScaleX(CX_ENGINEICONPART), 0));
             if (i == PART_PROGRESS)
             {
                 iProgress = cParts;
@@ -1336,11 +1444,8 @@ void CFrame::_SetView(int iView)
         _UpdateBand(BAND_TOOLS, _hwndTools);
         _UpdateButtons();
 
-        // The Search view has its own box
-        WPARAM iBand = SendMessage(_hwndRebar, RB_IDTOINDEX, BAND_QUICKSEARCH, 0);
-        SendMessage(_hwndRebar, RB_SHOWBAND, iBand, iView != VIEW_SEARCH);
-
         // My TweAzA only searches in itself, all others go to the Search view
+        WPARAM iBand = SendMessage(_hwndRebar, RB_IDTOINDEX, BAND_QUICKSEARCH, 0);
         TCHAR szLabel[80];
         LoadString(g_hinst, (iView == VIEW_MODS) ? IDS_SEARCHMYMODS : IDS_SEARCHFOR,
                    szLabel, ARRAYSIZE(szLabel));
@@ -1349,8 +1454,9 @@ void CFrame::_SetView(int iView)
         rbbi.fMask  = RBBIM_TEXT;
         rbbi.lpText = szLabel;
         SendMessage(_hwndRebar, RB_SETBANDINFO, iBand, (LPARAM)&rbbi);
-        if (iViewOld == VIEW_MODS)
+        if (iView != VIEW_MODS && (iViewOld == VIEW_MODS || iViewOld == VIEW_SEARCH))
         {
+            // n.b. My TweAzA would take this for a new search, it gets its own text below
             SetWindowText(_hwndQuickSearch, TEXT(""));
         }
         _UpdateQuickSearch();
@@ -1400,6 +1506,53 @@ void CFrame::_OnPaint()
     }
 }
 
+// The buttons for the views are more important than the search box next to them.  It gets
+// smaller if there is not enough room for both, and then it goes away.  But nobody should
+// lose what he is typing, or wonder where the other mods are.
+//
+// The Search view has its own box, so this is only for when the user can't see that one.
+void CFrame::_SizeQuickSearch()
+{
+    RECT rc;
+    _GetInnerRect(&rc);
+    _UpdateQuickSearch();
+    WPARAM iBand = SendMessage(_hwndRebar, RB_IDTOINDEX, BAND_QUICKSEARCH, 0);
+    REBARBANDINFO rbbi = { 0 };
+    rbbi.cbSize = sizeof(rbbi);
+    rbbi.fMask  = RBBIM_HEADERSIZE | RBBIM_CHILDSIZE | RBBIM_STYLE;
+    SendMessage(_hwndRebar, RB_GETBANDINFO, iBand, (LPARAM)&rbbi);
+
+    int cx = rc.right - rc.left - _GetToolbarWidth(_hwndPlaces) - rbbi.cxHeader - ScaleX(CX_BANDBORDERS);
+    BOOL fHidden = (rbbi.fStyle & RBBS_HIDDEN) != 0;
+    BOOL fHide = (_iView == VIEW_SEARCH && _viewSearch.IsPaneShown(SP_LEFT)) ||
+                 (cx < ScaleX(CX_QUICKSEARCHMIN) && GetFocus() != _hwndQuickSearch &&
+                  GetWindowTextLength(_hwndQuickSearch) == 0);
+
+    UINT cxMin = min(max(cx, ScaleX(CX_QUICKSEARCHMIN)), ScaleX(CX_QUICKSEARCH));
+    if (rbbi.cxMinChild != cxMin)
+    {
+        rbbi.fMask      = RBBIM_CHILDSIZE;
+        rbbi.cxMinChild = cxMin;
+        SendMessage(_hwndRebar, RB_SETBANDINFO, iBand, (LPARAM)&rbbi);
+    }
+    if (fHide != fHidden)
+    {
+        // n.b. the system takes the focus away from a window that gets hidden
+        BOOL fFocus = (GetFocus() == _hwndQuickSearch);
+        SendMessage(_hwndRebar, RB_SHOWBAND, iBand, !fHide);
+        if (fHide && fFocus)
+        {
+            _rgpView[_iView]->v_SetFocus();
+        }
+    }
+
+    // This leaves the smallest size for the search box, on the right.
+    // n.b. RBBS_FIXEDSIZE would do that too, but the rebar moves such a band to
+    // the first row, next to the menu bar.
+    SendMessage(_hwndRebar, RB_MAXIMIZEBAND,
+                SendMessage(_hwndRebar, RB_IDTOINDEX, BAND_PLACES, 0), FALSE);
+}
+
 void CFrame::_Layout()
 {
     if (_iView < 0)
@@ -1410,6 +1563,7 @@ void CFrame::_Layout()
     RECT rc;
     _GetInnerRect(&rc);
     _PositionMenuBar();
+    _UpdateOverflow();
 
     // The rebar picks its own height for the width that we give it
     RECT rcEdge;
@@ -1417,11 +1571,7 @@ void CFrame::_Layout()
     SetWindowPos(_hwndRebar, NULL, rc.left, rc.top, rc.right - rc.left, rcEdge.top - rc.top,
                  SWP_NOZORDER | SWP_NOACTIVATE);
 
-    // This leaves the smallest size for the search box, on the right.
-    // n.b. RBBS_FIXEDSIZE would do that too, but the rebar moves such a band to
-    // the first row, next to the menu bar.
-    SendMessage(_hwndRebar, RB_MAXIMIZEBAND,
-                SendMessage(_hwndRebar, RB_IDTOINDEX, BAND_PLACES, 0), FALSE);
+    _SizeQuickSearch();
 
     // The edge below the rebar only has to move if the height has changed
     int yEdgeOld = rcEdge.top;
@@ -1448,6 +1598,9 @@ void CFrame::_Layout()
     }
 
     SetWindowRect(_rgpView[_iView]->GetWindow(), &rc);
+
+    // There may be room for the form in the Search view now, or not anymore
+    _SizeQuickSearch();
 }
 
 // returns:
@@ -1486,6 +1639,7 @@ void CFrame::_TogglePane(int iPane)
     CSplitView *pView = _rgpView[_iView];
     BOOL fShow = !pView->IsPaneVisible(iPane);
     pView->ShowPane(iPane, fShow);
+    _SizeQuickSearch();
     _UpdateButtons();
 
     // Failure is nonfatal, the pane is just back the next time
@@ -1537,6 +1691,7 @@ void CFrame::_UpdateButtons()
         SendMessage(_hwndTools, TB_HIDEBUTTON, IDM_MOD_FORK, !fFork);
         SendMessage(_hwndTools, TB_HIDEBUTTON, IDM_MOD_COMPILE, !pView->v_IsCommandEnabled(IDM_MOD_COMPILE));
     }
+    _UpdateOverflow();
 }
 
 // My TweAzA remembers what the user has searched for, and can also be the one that
@@ -1548,6 +1703,17 @@ void CFrame::_UpdateQuickSearch()
     if (_iView == VIEW_MODS && StrCmp(szText, _viewMods.GetSearchText()) != 0)
     {
         SetWindowText(_hwndQuickSearch, _viewMods.GetSearchText());
+    }
+    else if (_iView == VIEW_SEARCH && GetFocus() != _hwndQuickSearch)
+    {
+        // Same as in the form, see _SizeQuickSearch.  The list doesn't follow every key
+        // here, so leave it alone while somebody is typing.
+        TCHAR szForm[256];
+        _viewSearch.GetSearchText(szForm, ARRAYSIZE(szForm));
+        if (StrCmp(szText, szForm) != 0)
+        {
+            SetWindowText(_hwndQuickSearch, szForm);
+        }
     }
 }
 
@@ -1611,7 +1777,15 @@ void CFrame::_OnCommand(UINT idCmd)
         }
         _viewSearch.SetSearchText(TEXT(""));
         _SetView(VIEW_SEARCH);
-        _viewSearch.v_SetFocus();
+        if (_viewSearch.IsPaneShown(SP_LEFT))
+        {
+            _viewSearch.v_SetFocus();
+        }
+        else
+        {
+            SetWindowText(_hwndQuickSearch, TEXT(""));
+            SetFocus(_hwndQuickSearch);
+        }
         break;
 
     case IDM_FILE_CLOSE:
@@ -1760,6 +1934,10 @@ LRESULT CFrame::_OnNotify(LPNMHDR pnmh)
 
     case RBN_HEIGHTCHANGE:
         _Layout();
+        break;
+
+    case RBN_CHEVRONPUSHED:
+        _ShowOverflow((const NMREBARCHEVRON *)pnmh);
         break;
 
     case RBN_CHILDSIZE:
@@ -2198,6 +2376,11 @@ LRESULT CFrame::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                 TCHAR szText[256];
                 GetWindowText(_hwndQuickSearch, szText, ARRAYSIZE(szText));
                 _viewMods.SetSearchText(szText);
+            }
+            else if (HIWORD(wParam) == EN_SETFOCUS || HIWORD(wParam) == EN_KILLFOCUS)
+            {
+                // In a narrow window it is only there while somebody uses it
+                _SizeQuickSearch();
             }
             return 0;
         }

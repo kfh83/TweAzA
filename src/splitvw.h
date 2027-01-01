@@ -40,7 +40,14 @@ public:
     BOOL Create(HWND hwndParent);
 
     BOOL HasPane(int iPane) const { return _rghwndPane[iPane] != NULL; }
+
+    // Whether the user wants to see it.  It still goes away as long as there is no room for
+    // it, that is what the second one is for.
     BOOL IsPaneVisible(int iPane) const { return _rghwndPane[iPane] && _rgfVisible[iPane]; }
+    BOOL IsPaneShown(int iPane) const
+    {
+        return IsPaneVisible(iPane) && (GetWindowStyle(_rghwndPane[iPane]) & WS_VISIBLE);
+    }
     void ShowPane(int iPane, BOOL fShow);
 
     virtual void v_GetStatusText(LPTSTR pszText, int cchText) PURE;

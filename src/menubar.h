@@ -3,6 +3,9 @@
 //
 // The popups belong to the owner.  It gets WM_INITMENUPOPUP, WM_MENUSELECT and
 // WM_COMMAND the same way as with a real menu bar.
+//
+// If there is no room for all of the menus, it can also be a single one that has the
+// others as submenus.  Their access keys still work with ALT.
 //---------------------------------------------------------------------------
 #ifndef _MENUBAR_H
 #define _MENUBAR_H
@@ -32,6 +35,11 @@ public:
     // Call this when the system settings have changed
     void UpdateFont();
 
+    // Only one menu, with all of the others in it.  GetFullWidth is how many pixels they
+    // need without that.
+    void SetCompact(BOOL fCompact);
+    int GetFullWidth() const { return _cxFull; }
+
     // The owner has to pass these on.  The ones that return a BOOL return TRUE
     // if the message has been taken care of.
     void OnThemeChanged();                      // WM_THEMECHANGED
@@ -44,6 +52,8 @@ public:
     BOOL IsMenuMessage(MSG *pmsg);              // for the message loop
 
 protected:
+    BOOL _CreateCompactMenu();
+    void _FillBar(HMENU hmenuBar);
     void _SetKeyboardMode(int iItem);
     void _UpdateActive();
     void _ShowAccessKeys(BOOL fShow);
@@ -60,7 +70,11 @@ protected:
 
     HWND        _hwnd;
     HWND        _hwndOwner;
-    HMENU       _hmenu;
+    HMENU       _hmenu;             // all of them
+    HMENU       _hmenuCompact;      // a menu bar with only one, the submenus are from _hmenu
+    HMENU       _hmenuBar;          // the one of these that is in the toolbar
+    int         _cxFull;            // for _hmenu
+    TCHAR       _chSubmenu;         // open this one in the compact menu, or 0
     HFONT       _hfont;
     HTHEME      _hTheme;            // NULL if the menu bar has no visual style
     int         _cItems;
