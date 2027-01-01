@@ -24,7 +24,6 @@ protected:
     void _AddResource(UINT idText);
     void _AddString(UINT ids);
     void _AddOwn();
-    void _AddIcons();
     void _AddSkin();
 
     LPCTSTR     _pszSkin;           // see License_Show
@@ -68,23 +67,13 @@ void CLicenseDialog::_AddString(UINT ids)
     _AddText(wzText);
 }
 
-// All of the others say that they have to come along
+// The other one says that it has to come along.  The icons are not a part of the program,
+// their skin has its own license.
 void CLicenseDialog::_AddOwn()
 {
     _AddResource(IDR_LICENSE);
     _AddString(IDS_LICENSEMD4C);
     _AddResource(IDR_LICENSEMD4C);
-    _AddString(IDS_LICENSEICONS);
-    _AddIcons();
-}
-
-void CLicenseDialog::_AddIcons()
-{
-    _AddResource(IDR_ICONSNOTICE);
-    _AddText(c_wzSeparator);
-    _AddResource(IDR_ICONSCHANGES);
-    _AddText(c_wzSeparator);
-    _AddResource(IDR_ICONSLICENSE);
 }
 
 void CLicenseDialog::_AddSkin()
@@ -113,13 +102,9 @@ void CLicenseDialog::_OnInitDialog()
     {
         _AddOwn();
     }
-    else if (_pszSkin[0])
-    {
-        _AddSkin();
-    }
     else
     {
-        _AddIcons();
+        _AddSkin();
     }
 
     // Back to the start, and the edit would select all of it if it had the focus

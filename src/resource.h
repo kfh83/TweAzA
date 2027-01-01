@@ -7,10 +7,10 @@
 //---------------------------------------------------------------------------
 // Icons, menus and accelerators
 //---------------------------------------------------------------------------
-#define IDI_MAINAPP                 1       // must be the first icon
+#define IDI_MAINAPP                 1       // the only one that the exe has too
 
 //
-// Icons for the image lists.
+// Icons for the image lists.  All of these are files in the default skin, see skin.cpp.
 //
 // WARNING!  Must be consecutive, and in the same order as the II_* values
 //
@@ -83,9 +83,6 @@
 #define IDR_DRAFTMENU               22
 #define IDR_LICENSE                 23
 #define IDR_LICENSEMD4C             24
-#define IDR_ICONSNOTICE             25
-#define IDR_ICONSCHANGES            26
-#define IDR_ICONSLICENSE            27
 
 //---------------------------------------------------------------------------
 // Dialogs
@@ -270,7 +267,7 @@
 #define IDS_MODBLOCKED              319
 #define IDS_CREDITS                 369
 #define IDS_LICENSEMD4C             370
-#define IDS_LICENSEICONS            376
+#define IDS_BADDEFAULTSKIN          376
 #define IDS_ADDELEMENT              377
 #define IDS_STATUS_NOTCONNECTED     371
 #define IDS_STATUS_CONNECTING       372
@@ -343,8 +340,7 @@
 #define IDS_DISABLEORIGINAL         337
 #define IDS_FORKFAILED              338
 
-#define IDS_NOSKIN                  339
-#define IDS_NOSKINAUTHOR            348
+#define IDS_DEFAULTSKIN             339
 
 #define IDS_PACKFILTER              349
 #define IDS_PACK_NOTHINGTOEXPORT    350

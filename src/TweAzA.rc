@@ -14,52 +14,12 @@ CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 //
 // Icon
 //
-// The application icon must stay first.  Every file has 16, 24, 32 and 48
-// pixel images.
-//
-// WARNING!  All of the others are from the Crystal Project and have another license
-// than the rest of the program.  See icons\Changes.txt, and add your own changes there.
+// The one that the exe has in Explorer.  All of the others are in the default skin, they
+// have another license than the program.  See skins\Default\Changes.txt, and add your own
+// changes there.
 //
 
-IDI_MAINAPP             ICON                    "icons\\app.ico"
-IDI_MYWINDHAWK          ICON                    "icons\\mywindhawk.ico"
-IDI_MOD                 ICON                    "icons\\mod.ico"
-IDI_SEARCH              ICON                    "icons\\search.ico"
-IDI_QUEUE               ICON                    "icons\\queue.ico"
-IDI_NEWMOD              ICON                    "icons\\newmod.ico"
-IDI_EDIT                ICON                    "icons\\edit.ico"
-IDI_REMOVE              ICON                    "icons\\remove.ico"
-IDI_FOLDER              ICON                    "icons\\folder.ico"
-IDI_FOLDEROPEN          ICON                    "icons\\folderopen.ico"
-IDI_INFO                ICON                    "icons\\info.ico"
-IDI_UPDATE              ICON                    "icons\\update.ico"
-IDI_NEWSEARCH           ICON                    "icons\\newsearch.ico"
-IDI_SEARCHFIELD         ICON                    "icons\\searchfield.ico"
-IDI_ADDTOQUEUE          ICON                    "icons\\addtoqueue.ico"
-IDI_INSTALL             ICON                    "icons\\install.ico"
-IDI_START               ICON                    "icons\\start.ico"
-IDI_STOP                ICON                    "icons\\stop.ico"
-IDI_MOVEUP              ICON                    "icons\\moveup.ico"
-IDI_MOVEDOWN            ICON                    "icons\\movedown.ico"
-IDI_RETRY               ICON                    "icons\\retry.ico"
-IDI_CLEAR               ICON                    "icons\\clear.ico"
-IDI_NEWPACK             ICON                    "icons\\newpack.ico"
-IDI_STAR                ICON                    "icons\\star.ico"
-IDI_STARHALF            ICON                    "icons\\starhalf.ico"
-IDI_STAREMPTY           ICON                    "icons\\starempty.ico"
-IDI_COMPILE             ICON                    "icons\\compile.ico"
-IDI_NEWS                ICON                    "icons\\news.ico"
-IDI_REFRESH             ICON                    "icons\\refresh.ico"
-IDI_FORK                ICON                    "icons\\fork.ico"
-IDI_ALERTUPDATES        ICON                    "icons\\alertupdates.ico"
-IDI_ALERTDONE           ICON                    "icons\\alertdone.ico"
-IDI_ALERTFAILED         ICON                    "icons\\alertfailed.ico"
-IDI_NOTCONNECTED        ICON                    "icons\\notconnected.ico"
-IDI_CONNECTING          ICON                    "icons\\connecting.ico"
-IDI_CONNECTED           ICON                    "icons\\connected.ico"
-IDI_NOCONNECTION        ICON                    "icons\\noconnection.ico"
-IDI_READY               ICON                    "icons\\ready.ico"
-IDI_NOTREADY            ICON                    "icons\\notready.ico"
+IDI_MAINAPP             ICON                    "..\\skins\\Default\\app.ico"
 
 // The picture in About, this one is water and has the credits on top of it.  336 x 190
 // pixels go with the layout of the dialog.
@@ -78,13 +38,9 @@ IDB_ADVERT              BITMAP                  "advert.bmp"
 // What New Mod starts with.  Editor_NewMod knows the id that is in there.
 IDR_NEWMOD              RCDATA                  "newmod.wh.cpp"
 
-// For the License button in About: our own, the one for the code that shows the
-// readmes, and the ones for the icons
+// For the License button in About: our own, and the one for the code that shows the readmes
 IDR_LICENSE             RCDATA                  "..\\LICENSE"
 IDR_LICENSEMD4C         RCDATA                  "md4c\\LICENSE.md"
-IDR_ICONSNOTICE         RCDATA                  "icons\\Crystal Project.txt"
-IDR_ICONSCHANGES        RCDATA                  "icons\\Changes.txt"
-IDR_ICONSLICENSE        RCDATA                  "icons\\LGPL-2.1.txt"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -1056,7 +1012,6 @@ STRINGTABLE
 BEGIN
     IDS_CREDITS             "A free and open-source\nfrontend replacement for WindHawk\n\n*Made by\nkfh83\n\n*Windhawk\nRamen Software\n\n*Markdown\nMD4C by Martin Mitáš\n\n*Icons\nCrystal Project by Everaldo Coelho\neveraldo.com\nyellowicon.com\nwith changes, under the LGPL\n\n*Greetings to\naubymori\narceus\nTravis\nneptuneen\nReprety\nrounk-ctrl\nmicro\nJoshua\ndeporitazz\nwindowsxpgangsteredition\nDiguDagu\nUzuM4k1\nBerserker09\nanyone I forgot\n... and everyone who writes mods!"
     IDS_LICENSEMD4C         "\r\n\r\n--------------------------------------------------------------------------\r\nTweAzA uses MD4C to show readmes and changelogs. This is its license:\r\n--------------------------------------------------------------------------\r\n"
-    IDS_LICENSEICONS        "\r\n\r\n--------------------------------------------------------------------------\r\nThe icons in TweAzA are from the Crystal Project by Everaldo Coelho. They\r\nhave been changed, and are licensed under the GNU Lesser General Public\r\nLicense. These are the original notice, the changes and the license:\r\n--------------------------------------------------------------------------\r\n\r\n"
 END
 
 // The alerts.  There is room for one line in the titles, and for about three below.
@@ -1075,8 +1030,8 @@ END
 STRINGTABLE
 BEGIN
     IDS_OPTIONS             "Options"
-    IDS_NOSKIN              "Built-in icons"
-    IDS_NOSKINAUTHOR        "Everaldo Coelho"           // NO Localize
+    IDS_DEFAULTSKIN         "Default"
+    IDS_BADDEFAULTSKIN      "TweAzA has failed to start because the default skin was not found or is damaged. Re-installing TweAzA may fix this problem."
     IDS_LOG_NONE            "None"
     IDS_LOG_ERROR           "Error"
     IDS_LOG_VERBOSE         "Verbose"

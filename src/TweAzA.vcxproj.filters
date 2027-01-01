@@ -10,7 +10,7 @@
     <Filter Include="Resource Files">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files\Icons">
+    <Filter Include="Default Skin">
       <UniqueIdentifier>{2D0E9A51-7C36-4B1F-9E48-A3F5B6C70D12}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -140,45 +140,49 @@
     <Image Include="alertdone.bmp"><Filter>Resource Files</Filter></Image>
     <Image Include="alertfailed.bmp"><Filter>Resource Files</Filter></Image>
     <Image Include="alertupdates.bmp"><Filter>Resource Files</Filter></Image>
-    <Image Include="icons\alertdone.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\alertfailed.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\alertupdates.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\addtoqueue.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\app.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\clear.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\compile.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\edit.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\folder.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\folderopen.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\fork.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\notconnected.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\connecting.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\connected.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\noconnection.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\ready.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\notready.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\info.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\install.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\mod.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\movedown.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\moveup.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\mywindhawk.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\newmod.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\newpack.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\news.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\newsearch.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\queue.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\refresh.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\remove.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\retry.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\search.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\searchfield.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\star.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\starempty.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\starhalf.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\start.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\stop.ico"><Filter>Resource Files\Icons</Filter></Image>
-    <Image Include="icons\update.ico"><Filter>Resource Files\Icons</Filter></Image>
+    <CopyFileToFolders Include="..\skins\Default\Changes.txt"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\Crystal Project.txt"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\LGPL-2.1.txt"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\addtoqueue.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\alertdone.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\alertfailed.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\alertupdates.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\app.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\clear.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\compile.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\connected.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\connecting.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\edit.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\folder.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\folderopen.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\fork.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\info.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\install.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\mod.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\movedown.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\moveup.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\mywindhawk.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\newmod.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\newpack.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\news.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\newsearch.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\noconnection.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\notconnected.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\notready.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\queue.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\ready.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\refresh.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\remove.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\retry.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\search.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\searchfield.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\skin.ini"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\star.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\starempty.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\starhalf.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\start.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\stop.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="..\skins\Default\update.ico"><Filter>Default Skin</Filter></CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.manifest"><Filter>Resource Files</Filter></None>

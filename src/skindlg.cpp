@@ -106,15 +106,28 @@ static void _DrawFrame(const SKINDIALOG *psd)
     _GetFrameRect(psd->hwnd, &rcFrame);
     g_skin.GetFrameMargins(&rcMargins);
 
-    // Off screen, o.w. the text blinks when the mouse goes over the button
+    // Off screen, o.w. the text blinks when the mouse goes over the button.  n.b. this can't
+    // be BeginBufferedPaint, that one leaves out the last pixels on the right.  It takes the
+    // size of the client area for the one of the window.
     RECT rcCaption = rcFrame;
     rcCaption.bottom = rcMargins.top;
-    HDC hdcBuffer;
-    HPAINTBUFFER hpb = BeginBufferedPaint(hdc, &rcCaption, BPBF_COMPATIBLEBITMAP, NULL, &hdcBuffer);
-    _DrawCaption(psd, hpb ? hdcBuffer : hdc, &rcFrame);
-    if (hpb)
+    HDC hdcBuffer = CreateCompatibleDC(hdc);
+    HBITMAP hbm = hdcBuffer ? CreateCompatibleBitmap(hdc, rcCaption.right, rcCaption.bottom) : NULL;
+    if (hbm)
     {
-        EndBufferedPaint(hpb, TRUE);
+        HBITMAP hbmOld = SelectBitmap(hdcBuffer, hbm);
+        _DrawCaption(psd, hdcBuffer, &rcFrame);
+        BitBlt(hdc, 0, 0, rcCaption.right, rcCaption.bottom, hdcBuffer, 0, 0, SRCCOPY);
+        SelectBitmap(hdcBuffer, hbmOld);
+        DeleteBitmap(hbm);
+    }
+    else
+    {
+        _DrawCaption(psd, hdc, &rcFrame);
+    }
+    if (hdcBuffer)
+    {
+        DeleteDC(hdcBuffer);
     }
 
     ExcludeClipRect(hdc, rcCaption.left, rcCaption.top, rcCaption.right, rcCaption.bottom);
@@ -161,7 +174,6 @@ static void _UpdateFrame(SKINDIALOG *psd)
     else
     {
         AdjustWindowRectEx(&rc, GetWindowStyle(hwnd), FALSE, GetWindowExStyle(hwnd));
-        SetWindowRgn(hwnd, NULL, FALSE);
     }
 
     psd->fFramed = fFramed;
@@ -174,6 +186,13 @@ static void _UpdateFrame(SKINDIALOG *psd)
     if (fFramed)
     {
         _UpdateRegion(psd);
+    }
+    else
+    {
+        // WARNING!  Not before the window has the frame of the system again.  O.w. the
+        // visual style gives it a region too, and DWM never draws the frame of a window
+        // that has one.
+        SetWindowRgn(hwnd, NULL, TRUE);
     }
 }
 

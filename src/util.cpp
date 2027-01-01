@@ -155,20 +155,28 @@ BOOL Util_Initialize(HINSTANCE hinst)
         ReleaseDC(NULL, hdc);
     }
 
-    Skin_Load();
+    BOOL fSkin = Skin_Load();
     Util_UpdateColors();
     g_hfontUI   = CreateUIFont(FALSE);
     g_hfontCode = CreateFont(-MulDiv(PT_CODE, s_iLogPixels, 72), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
                              DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
                              FIXED_PITCH | FF_MODERN, TEXT("Courier New"));    // NO Localize
-    g_himlSmall = Util_CreateImageList(NULL, ScaleX(16));
-    g_himlLarge = Util_CreateImageList(NULL, ScaleX(24));
-    g_himlInfo  = Util_CreateImageList(NULL, ScaleX(32));
+    if (fSkin)
+    {
+        g_himlSmall = Util_CreateImageList(NULL, ScaleX(16));
+        g_himlLarge = Util_CreateImageList(NULL, ScaleX(24));
+        g_himlInfo  = Util_CreateImageList(NULL, ScaleX(32));
+    }
+    if (!g_himlSmall || !g_himlLarge || !g_himlInfo)
+    {
+        ShowMessage(NULL, IDS_BADDEFAULTSKIN, NULL);
+        return FALSE;
+    }
 
     // Failure is nonfatal, BeginBufferedPaint is just slower without it
     BufferedPaintInit();
 
-    return g_hfontUI && g_hfontCode && g_himlSmall && g_himlLarge && g_himlInfo;
+    return g_hfontUI && g_hfontCode;
 }
 
 void Util_Terminate()

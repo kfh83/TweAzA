@@ -150,6 +150,10 @@ available here:
 
     https://github.com/ramensoftware/windhawk/tree/v$windhawk
 
+The icons in the default skin are from the Crystal Project by Everaldo Coelho, with
+changes. They are licensed under the GNU Lesser General Public License, version 2.1. The
+license and a list of the changes are in the folder of the skin after the installation.
+
 The Ares skin is by the Ares Dev Team, with changes. It is licensed under the GNU General
 Public License, version 2. The license and a list of the changes are in the folder of the
 skin after the installation.

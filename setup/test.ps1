@@ -44,6 +44,7 @@ Test-That "TweAzA is there" (Test-Path "$folder\TweAzA.exe")
 Test-That "the compiler is there" (Test-Path "$folder\Windhawk\Compiler\bin\clang++.exe")
 Test-That "the winrt headers are there" (Test-Path "$folder\Windhawk\Compiler\include\winrt\base.h")
 Test-That "the skin and its license are there" ((Test-Path "$folder\Skins\Ares\skin.ini") -and (Test-Path "$folder\Skins\Ares\GPL-2.0.txt"))
+Test-That "the default skin and its license are there" ((Test-Path "$folder\Skins\Default\skin.ini") -and (Test-Path "$folder\Skins\Default\news.ico") -and (Test-Path "$folder\Skins\Default\LGPL-2.1.txt"))
 Test-That "modpacks open with TweAzA" ((Get-ItemProperty "HKLM:\Software\Classes\.twp")."(default)" -eq "TweAzA.Modpack")
 
 # A permission that is missing shows up here, the engine reads its keys in every process
@@ -74,7 +75,8 @@ Test-That "update.json is about this setup" ((Get-FileHash $setup -Algorithm SHA
 Invoke-Silent "$folder\Setup.exe" "/UPDATE /S"
 Test-That "the files are new" (Test-Path "$folder\License.txt")
 Test-That "the shortcut doesn't come back" (-not (Test-Path $shortcut))
-Test-That "the skin doesn't come back" (-not (Test-Path "$folder\Skins"))
+Test-That "the skin doesn't come back" (-not (Test-Path "$folder\Skins\Ares"))
+Test-That "the default skin comes back" (Test-Path "$folder\Skins\Default\skin.ini")
 Test-That "Windhawk was running all the time" ((Get-CimInstance Win32_Service -Filter "Name='Windhawk'").ProcessId -eq $id)
 
 Write-Host "Uninstalling"
@@ -85,7 +87,7 @@ Test-That "the service is gone" (-not (Get-Service Windhawk -ErrorAction Silentl
 Test-That "Windhawk isn't running" (-not (Get-Process windhawk -ErrorAction SilentlyContinue))
 Test-That "TweAzA is gone" (-not (Test-Path "$folder\TweAzA.exe"))
 Test-That "nothing starts it anymore" (-not (Get-ScheduledTask -TaskPath "\TweAzA\" -ErrorAction SilentlyContinue))
-Test-That "the skin is gone" (-not (Test-Path "$folder\Skins"))
+Test-That "the skins are gone" (-not (Test-Path "$folder\Skins"))
 Test-That "the mods are still there" (Test-Path $data)
 Test-That "modpacks don't open with TweAzA anymore" (-not (Test-Path "HKLM:\Software\Classes\TweAzA.Modpack"))
 

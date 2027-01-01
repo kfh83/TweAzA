@@ -84,8 +84,8 @@ Name "${APPNAME}"
 Caption "${APPNAME} ${VERSION} Setup"
 BrandingText "${LONGNAME} ${VERSION}"
 OutFile "${OUTFILE}"
-Icon "${ROOT}\src\icons\app.ico"
-UninstallIcon "${ROOT}\src\icons\app.ico"
+Icon "${ROOT}\skins\Default\app.ico"
+UninstallIcon "${ROOT}\skins\Default\app.ico"
 XPStyle on
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
@@ -214,6 +214,11 @@ Section "${APPNAME} (required)" SEC_APP
     ${EndIf}
     File /oname=License.txt "${ROOT}\LICENSE"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+    ; TweAzA doesn't start without this one
+    SetOutPath "$INSTDIR\Skins"
+    File /r "${ROOT}\skins\Default"
+    SetOutPath "$INSTDIR"
 
     ; TweAzA starts this if Windhawk is missing later on, and replaces it for an update.  Only
     ; we can write there.
@@ -571,6 +576,7 @@ Section "un.${APPNAME}"
     Delete "$SMPROGRAMS\${LONGNAME}.lnk"
     ; Somebody may have put other ones there
     RMDir /r "$INSTDIR\Skins\Ares"
+    RMDir /r "$INSTDIR\Skins\Default"
     RMDir "$INSTDIR\Skins"
 
     Delete "$INSTDIR\TweAzA.exe"

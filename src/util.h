@@ -113,12 +113,13 @@ typedef struct tagCOLUMNDEF
     BOOL    fDescending;            // the first click sorts it with the highest on top
 } COLUMNDEF;
 
+// Tells the user if it fails because of the default skin
 BOOL Util_Initialize(HINSTANCE hinst);
 void Util_Terminate();
 
 // Changes the images in all of the lists to the ones from the current skin.  The
 // windows that show them have to be drawn again.  FALSE if there is nothing new,
-// because there is no skin.
+// because the default skin is gone.
 BOOL Util_LoadSkin();
 
 // All of the II_* images from a skin, see Skin_LoadIcon for the name.  Free it with

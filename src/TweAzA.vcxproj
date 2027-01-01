@@ -64,6 +64,10 @@
       <SubSystem>Windows</SubSystem>
       <AdditionalDependencies>bcrypt.lib;comctl32.lib;shlwapi.lib;taskschd.lib;uxtheme.lib;version.lib;winhttp.lib;xmllite.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <!-- The program doesn't start without this skin -->
+    <CopyFileToFolders>
+      <DestinationFolders>$(OutDir)Skins\Default</DestinationFolders>
+    </CopyFileToFolders>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
@@ -215,45 +219,51 @@
     <Image Include="alertdone.bmp" />
     <Image Include="alertfailed.bmp" />
     <Image Include="alertupdates.bmp" />
-    <Image Include="icons\alertdone.ico" />
-    <Image Include="icons\alertfailed.ico" />
-    <Image Include="icons\alertupdates.ico" />
-    <Image Include="icons\addtoqueue.ico" />
-    <Image Include="icons\app.ico" />
-    <Image Include="icons\clear.ico" />
-    <Image Include="icons\compile.ico" />
-    <Image Include="icons\edit.ico" />
-    <Image Include="icons\folder.ico" />
-    <Image Include="icons\folderopen.ico" />
-    <Image Include="icons\fork.ico" />
-    <Image Include="icons\notconnected.ico" />
-    <Image Include="icons\connecting.ico" />
-    <Image Include="icons\connected.ico" />
-    <Image Include="icons\noconnection.ico" />
-    <Image Include="icons\ready.ico" />
-    <Image Include="icons\notready.ico" />
-    <Image Include="icons\info.ico" />
-    <Image Include="icons\install.ico" />
-    <Image Include="icons\mod.ico" />
-    <Image Include="icons\movedown.ico" />
-    <Image Include="icons\moveup.ico" />
-    <Image Include="icons\mywindhawk.ico" />
-    <Image Include="icons\newmod.ico" />
-    <Image Include="icons\newpack.ico" />
-    <Image Include="icons\news.ico" />
-    <Image Include="icons\newsearch.ico" />
-    <Image Include="icons\queue.ico" />
-    <Image Include="icons\refresh.ico" />
-    <Image Include="icons\remove.ico" />
-    <Image Include="icons\retry.ico" />
-    <Image Include="icons\search.ico" />
-    <Image Include="icons\searchfield.ico" />
-    <Image Include="icons\star.ico" />
-    <Image Include="icons\starempty.ico" />
-    <Image Include="icons\starhalf.ico" />
-    <Image Include="icons\start.ico" />
-    <Image Include="icons\stop.ico" />
-    <Image Include="icons\update.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="..\skins\Default\Changes.txt" />
+    <CopyFileToFolders Include="..\skins\Default\Crystal Project.txt" />
+    <CopyFileToFolders Include="..\skins\Default\LGPL-2.1.txt" />
+    <CopyFileToFolders Include="..\skins\Default\addtoqueue.ico" />
+    <CopyFileToFolders Include="..\skins\Default\alertdone.ico" />
+    <CopyFileToFolders Include="..\skins\Default\alertfailed.ico" />
+    <CopyFileToFolders Include="..\skins\Default\alertupdates.ico" />
+    <CopyFileToFolders Include="..\skins\Default\app.ico" />
+    <CopyFileToFolders Include="..\skins\Default\clear.ico" />
+    <CopyFileToFolders Include="..\skins\Default\compile.ico" />
+    <CopyFileToFolders Include="..\skins\Default\connected.ico" />
+    <CopyFileToFolders Include="..\skins\Default\connecting.ico" />
+    <CopyFileToFolders Include="..\skins\Default\edit.ico" />
+    <CopyFileToFolders Include="..\skins\Default\folder.ico" />
+    <CopyFileToFolders Include="..\skins\Default\folderopen.ico" />
+    <CopyFileToFolders Include="..\skins\Default\fork.ico" />
+    <CopyFileToFolders Include="..\skins\Default\info.ico" />
+    <CopyFileToFolders Include="..\skins\Default\install.ico" />
+    <CopyFileToFolders Include="..\skins\Default\mod.ico" />
+    <CopyFileToFolders Include="..\skins\Default\movedown.ico" />
+    <CopyFileToFolders Include="..\skins\Default\moveup.ico" />
+    <CopyFileToFolders Include="..\skins\Default\mywindhawk.ico" />
+    <CopyFileToFolders Include="..\skins\Default\newmod.ico" />
+    <CopyFileToFolders Include="..\skins\Default\newpack.ico" />
+    <CopyFileToFolders Include="..\skins\Default\news.ico" />
+    <CopyFileToFolders Include="..\skins\Default\newsearch.ico" />
+    <CopyFileToFolders Include="..\skins\Default\noconnection.ico" />
+    <CopyFileToFolders Include="..\skins\Default\notconnected.ico" />
+    <CopyFileToFolders Include="..\skins\Default\notready.ico" />
+    <CopyFileToFolders Include="..\skins\Default\queue.ico" />
+    <CopyFileToFolders Include="..\skins\Default\ready.ico" />
+    <CopyFileToFolders Include="..\skins\Default\refresh.ico" />
+    <CopyFileToFolders Include="..\skins\Default\remove.ico" />
+    <CopyFileToFolders Include="..\skins\Default\retry.ico" />
+    <CopyFileToFolders Include="..\skins\Default\search.ico" />
+    <CopyFileToFolders Include="..\skins\Default\searchfield.ico" />
+    <CopyFileToFolders Include="..\skins\Default\skin.ini" />
+    <CopyFileToFolders Include="..\skins\Default\star.ico" />
+    <CopyFileToFolders Include="..\skins\Default\starempty.ico" />
+    <CopyFileToFolders Include="..\skins\Default\starhalf.ico" />
+    <CopyFileToFolders Include="..\skins\Default\start.ico" />
+    <CopyFileToFolders Include="..\skins\Default\stop.ico" />
+    <CopyFileToFolders Include="..\skins\Default\update.ico" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.manifest" />

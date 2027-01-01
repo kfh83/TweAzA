@@ -609,7 +609,8 @@ LRESULT CALLBACK COptionsPage::s_SheetProc(HWND hwnd, UINT uMsg, WPARAM wParam, 
     return DefSubclassProc(hwnd, uMsg, wParam, lParam);
 }
 
-// iFolder is one of the SKF_* values.  Skips the ones that are in the list already.
+// iFolder is one of the SKF_* values.  Skips the ones that are in the list already, and the
+// default one always is.
 void COptionsPage::_AddSkins(int iFolder)
 {
     TCHAR szPath[MAX_PATH];
@@ -624,12 +625,13 @@ void COptionsPage::_AddSkins(int iFolder)
     HWND hwndList = GetDlgItem(_hwnd, IDC_OPT_SKIN);
     do
     {
-        // n.b. this starts behind the first item, which isn't a skin
+        // n.b. this starts behind the first item, which doesn't have the name of its folder
         LVFINDINFO lvfi = { 0 };
         lvfi.flags = LVFI_STRING;
         lvfi.psz   = fd.cFileName;
         if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != TEXT('.') &&
-            lstrlen(fd.cFileName) < CCH_MAXSKIN && ListView_FindItem(hwndList, 0, &lvfi) < 0)
+            StrCmpI(fd.cFileName, SZ_DEFAULTSKIN) != 0 && lstrlen(fd.cFileName) < CCH_MAXSKIN &&
+            ListView_FindItem(hwndList, 0, &lvfi) < 0)
         {
             TCHAR szAuthor[80];
             Skin_GetAuthor(fd.cFileName, szAuthor, ARRAYSIZE(szAuthor));
@@ -641,19 +643,19 @@ void COptionsPage::_AddSkins(int iFolder)
     FindClose(hfind);
 }
 
-// Our own icons come first, and are selected if there is no such skin as _szSkin
+// The default one comes first, and is selected if there is no such skin as _szSkin
 void COptionsPage::_FillSkins()
 {
     HWND hwndList = GetDlgItem(_hwnd, IDC_OPT_SKIN);
     TCHAR szText[80];
     TCHAR szAuthor[80];
-    LoadString(g_hinst, IDS_NOSKIN, szText, ARRAYSIZE(szText));
-    LoadString(g_hinst, IDS_NOSKINAUTHOR, szAuthor, ARRAYSIZE(szAuthor));
+    LoadString(g_hinst, IDS_DEFAULTSKIN, szText, ARRAYSIZE(szText));
+    Skin_GetAuthor(TEXT(""), szAuthor, ARRAYSIZE(szAuthor));
 
     SetWindowRedraw(hwndList, FALSE);
     ListView_DeleteAllItems(hwndList);
-    const LPCTSTR rgpszOwn[] = { szText, szAuthor };
-    ListView_AddRow(hwndList, 0, 0, 0, rgpszOwn, ARRAYSIZE(rgpszOwn));
+    const LPCTSTR rgpszDefault[] = { szText, szAuthor };
+    ListView_AddRow(hwndList, 0, 0, 0, rgpszDefault, ARRAYSIZE(rgpszDefault));
 
     for (int i = 0; i < SKF_MAX; i++)
     {
@@ -731,12 +733,12 @@ void COptionsPage::_UpdatePreview()
     _preview.Update(_szSkin, IsDlgButtonChecked(_hwnd, IDC_OPT_COMPACT));
 }
 
-// Not every skin has one, but our own icons do
+// Not every skin has one
 void COptionsPage::_UpdateLicense()
 {
     TCHAR szPath[MAX_PATH];
     HWND hwndButton = GetDlgItem(_hwnd, IDC_OPT_SKINLICENSE);
-    BOOL fEnable = !_szSkin[0] || Skin_GetLicenseFile(_szSkin, 0, szPath);
+    BOOL fEnable = Skin_GetLicenseFile(_szSkin, 0, szPath);
 
     // A disabled window can't have the focus, and won't give it back either
     if (!fEnable && GetFocus() == hwndButton)
@@ -746,10 +748,18 @@ void COptionsPage::_UpdateLicense()
     EnableWindow(hwndButton, fEnable);
 }
 
+// Shows where the selected skin is.  The default one is there for making other ones out of it.
 void COptionsPage::_OpenSkins()
 {
     TCHAR szPath[MAX_PATH];
-    if (Skin_GetFolder(SKF_USER, szPath))
+    HRESULT hr = E_FAIL;
+    LPITEMIDLIST pidl = Skin_FindFolder(_szSkin, szPath) ? ILCreateFromPath(szPath) : NULL;
+    if (pidl)
+    {
+        hr = SHOpenFolderAndSelectItems(pidl, 0, NULL, 0);
+        ILFree(pidl);
+    }
+    if (FAILED(hr) && Skin_GetFolder(SKF_USER, szPath))
     {
         ShellExecute(GetParent(_hwnd), TEXT("open"), szPath, NULL, NULL, SW_SHOWNORMAL);
     }
