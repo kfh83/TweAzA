@@ -53,7 +53,7 @@ enum
 //  CSettingsForm
 //
 
-CSettingsForm::CSettingsForm() : _pSettings(NULL), _cSettings(0), _yPos(0),
+CSettingsForm::CSettingsForm() : _pSettings(NULL), _cSettings(0), _prgText(NULL), _yPos(0),
                                  _iWheelDelta(0), _fLoading(FALSE), _hfontBold(NULL), _hfontSmall(NULL)
 {
 }
@@ -83,6 +83,8 @@ void CSettingsForm::SetSettings(const MODSETTING *pSettings, int cSettings, cons
 
     _pSettings = pSettings;
     _cSettings = cSettings;
+    LocalFree(_prgText);
+    _prgText = (ROWTEXT *)LocalAlloc(LPTR, cSettings * sizeof(*_prgText));
     if (!fKeepPos)
     {
         _yPos = 0;
@@ -330,9 +332,19 @@ void CSettingsForm::_UpdateThemes()
     }
 }
 
-// Many of the descriptions end with an empty line, that doesn't count
-static int _GetTextHeight(HDC hdc, LPCTSTR psz, int cx)
+//***   _GetDescriptionHeight
+// NOTES
+//  Many of the descriptions end with an empty line, that doesn't count.
+//
+//  If there is less room, the lines break in the same places until the longest one doesn't
+//  fit anymore.
+static int _GetDescriptionHeight(HDC hdc, LPCTSTR psz, int cx, ROWTEXT *prt)
 {
+    if (cx >= prt->cxMin && cx <= prt->cxMax)
+    {
+        return prt->cyDescription;
+    }
+
     int cch = psz ? lstrlen(psz) : 0;
     while (cch > 0 && StrChr(TEXT(" \t\r\n"), psz[cch - 1]))
     {
@@ -346,12 +358,23 @@ static int _GetTextHeight(HDC hdc, LPCTSTR psz, int cx)
         DrawText(hdc, psz, cch, &rc, DT_CALCRECT | DT_LEFT | DT_WORDBREAK | DT_EXPANDTABS | DT_NOPREFIX |
                                      DT_EDITCONTROL);
     }
+
+    // With the same height as before, it is the same for everything in between too
+    BOOL fSame = (prt->cxMax > 0 && rc.bottom == prt->cyDescription);
+    prt->cxMin = fSame ? min(prt->cxMin, rc.right) : rc.right;
+    prt->cxMax = fSame ? max(prt->cxMax, cx) : cx;
+    prt->cyDescription = rc.bottom;
     return rc.bottom;
 }
 
 // Wide enough for all of the choices
-static int _GetComboWidth(HDC hdc, const MODSETTING *pss)
+static int _GetComboWidth(HDC hdc, const MODSETTING *pss, ROWTEXT *prt)
 {
+    if (prt->cxCombo > 0)
+    {
+        return prt->cxCombo;
+    }
+
     int cx = 0;
     LPCTSTR psz = pss->pszChoices;
     for (int i = 0; i < pss->cChoices; i++)
@@ -366,7 +389,26 @@ static int _GetComboWidth(HDC hdc, const MODSETTING *pss)
     }
 
     // The button, and the scroll bar of the list
-    return cx + 2 * GetSystemMetrics(SM_CXVSCROLL) + 4 * GetSystemMetrics(SM_CXEDGE);
+    prt->cxCombo = cx + 2 * GetSystemMetrics(SM_CXVSCROLL) + 4 * GetSystemMetrics(SM_CXEDGE);
+    return prt->cxCombo;
+}
+
+// Only if there is something to do, this happens all the time while the frame is being sized.
+// Failure is nonfatal, the controls just stay where they are until the next time.
+//
+// n.b. for a combo box cy includes the list, so it never has that height.  Giving it the same
+// size again takes longer than everything else in the form.
+static void _DeferMove(HDWP *phdwp, HWND hwnd, int x, int y, int cx, int cy, BOOL fCombo)
+{
+    RECT rc;
+    GetWindowRect(hwnd, &rc);
+    MapWindowRect(HWND_DESKTOP, GetParent(hwnd), &rc);
+    BOOL fSameSize = (rc.right - rc.left == cx && (fCombo || rc.bottom - rc.top == cy));
+    if (*phdwp && (!fSameSize || rc.left != x || rc.top != y))
+    {
+        *phdwp = DeferWindowPos(*phdwp, hwnd, NULL, x, y, cx, cy,
+                                SWP_NOZORDER | SWP_NOACTIVATE | (fSameSize ? SWP_NOSIZE : 0));
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -387,6 +429,7 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
     }
     HFONT hfont = GetWindowFont(_hwnd);
     HFONT hfontOld = SelectFont(hdc, hfont);
+    HDWP hdwp = fMove ? BeginDeferWindowPos(_cSettings * RC_MAX) : NULL;
 
     // Reset and Apply have a column of their own, so there is never anything below them
     int cxMargin = _MapX(DX_MARGIN);
@@ -407,6 +450,8 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
             continue;
         }
 
+        ROWTEXT rtNone = { 0 };
+        ROWTEXT *prt = _prgText ? &_prgText[i] : &rtNone;
         BOOL fCheck = (pss->iType == ST_BOOL);
         HWND hwndName = GetDlgItem(_hwnd, ROWCONTROLID(i, fCheck ? RC_FIELD : RC_LABEL));
         HWND hwndField = GetDlgItem(_hwnd, ROWCONTROLID(i, RC_FIELD));
@@ -422,20 +467,21 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
             int xAdd = max(xFieldRight - 2 * cxButton - cxRelated, x);
             if (fMove)
             {
-                MoveWindow(hwndName, x, y + (cyButton - cyName) / 2, max(xAdd - cxRelated - x, 0), cyName, TRUE);
-                MoveWindow(hwndAdd, xAdd, y, cxButton, cyButton, TRUE);
-                MoveWindow(hwndRemove, xAdd + cxButton + cxRelated, y, cxButton, cyButton, TRUE);
+                _DeferMove(&hdwp, hwndName, x, y + (cyButton - cyName) / 2, max(xAdd - cxRelated - x, 0), cyName,
+                           FALSE);
+                _DeferMove(&hdwp, hwndAdd, xAdd, y, cxButton, cyButton, FALSE);
+                _DeferMove(&hdwp, hwndRemove, xAdd + cxButton + cxRelated, y, cxButton, cyButton, FALSE);
             }
             cyName = cyButton;
         }
         else if (fMove)
         {
-            MoveWindow(hwndName, x, y, xRight - x, cyName, TRUE);
+            _DeferMove(&hdwp, hwndName, x, y, xRight - x, cyName, FALSE);
         }
         y += cyName;
 
         SelectFont(hdc, _hfontSmall ? _hfontSmall : hfont);
-        int cyDescription = _GetTextHeight(hdc, pss->pszDescription, xRight - x);
+        int cyDescription = _GetDescriptionHeight(hdc, pss->pszDescription, xRight - x, prt);
         SelectFont(hdc, hfont);
         if (cyDescription > 0)
         {
@@ -443,7 +489,8 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
         }
         if (fMove && pss->pszDescription)
         {
-            MoveWindow(GetDlgItem(_hwnd, ROWCONTROLID(i, RC_DESCRIPTION)), x, y, xRight - x, cyDescription, TRUE);
+            _DeferMove(&hdwp, GetDlgItem(_hwnd, ROWCONTROLID(i, RC_DESCRIPTION)), x, y, xRight - x, cyDescription,
+                       FALSE);
         }
         y += cyDescription;
 
@@ -458,7 +505,7 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
             break;
 
         case ST_ENUM:
-            cx = min(max(_GetComboWidth(hdc, pss), _MapX(DX_COMBO)), xRight - x);
+            cx = min(max(_GetComboWidth(hdc, pss, prt), _MapX(DX_COMBO)), xRight - x);
             cyField = _MapY(DY_FIELD);
             cyWindow = _MapY(DY_DROPDOWN);      // n.b. includes the list
             break;
@@ -480,12 +527,13 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
             y += _MapY(DY_FIELDGAP);
             if (fMove)
             {
-                MoveWindow(hwndField, x, y, cx, cyWindow, TRUE);
+                _DeferMove(&hdwp, hwndField, x, y, cx, cyWindow, pss->iType == ST_ENUM);
                 if (pss->iType == ST_JSON)
                 {
                     int xButton = x + cx + cxRelated;
-                    MoveWindow(hwndAdd, xButton, y, cxButton, cyButton, TRUE);
-                    MoveWindow(hwndRemove, xButton, y + _MapY(DY_BUTTONS) - cyButton, cxButton, cyButton, TRUE);
+                    _DeferMove(&hdwp, hwndAdd, xButton, y, cxButton, cyButton, FALSE);
+                    _DeferMove(&hdwp, hwndRemove, xButton, y + _MapY(DY_BUTTONS) - cyButton, cxButton, cyButton,
+                               FALSE);
                 }
             }
             y += cyField;
@@ -499,6 +547,10 @@ int CSettingsForm::_LayoutRows(int cxForm, BOOL fMove)
 
     SelectFont(hdc, hfontOld);
     ReleaseDC(_hwnd, hdc);
+    if (hdwp)
+    {
+        EndDeferWindowPos(hdwp);
+    }
     return y - yStart + 2 * _MapY(DY_MARGIN);
 }
 
@@ -735,6 +787,11 @@ INT_PTR CSettingsForm::v_DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
     case WM_INITDIALOG:
         Edge_Attach(hwnd);
         return FALSE;       // don't take the focus
+
+    case WM_NCDESTROY:
+        LocalFree(_prgText);
+        _prgText = NULL;
+        return TRUE;
 
     case WM_CTLCOLORDLG:
     case WM_CTLCOLORSTATIC:

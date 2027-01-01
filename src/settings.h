@@ -12,6 +12,16 @@
 #define SFM_BUTTON          (WM_APP + 2)    // wParam = index of the setting, lParam = second button.
                                             // Posted, this can replace all of the controls.
 
+// What is known about the text of a row already.  Measuring it takes a while, and the form
+// does that for every step while the frame is being sized.
+typedef struct tagROWTEXT
+{
+    int     cxMin;                  // the description is as high as cyDescription if there is
+    int     cxMax;                  // that much room for it, 0 if nobody knows yet
+    int     cyDescription;
+    int     cxCombo;                // ditto
+} ROWTEXT;
+
 //
 // One row for every setting: its name, its description and the control for it, from top to
 // bottom.  Reset and Apply are in here too, but don't scroll.  The page gets their
@@ -60,6 +70,7 @@ protected:
 
     const MODSETTING *_pSettings;
     int         _cSettings;
+    ROWTEXT     *_prgText;          // one for every setting, may be NULL
     int         _yPos;              // scroll position in pixels
     int         _iWheelDelta;       // leftover from the last WM_MOUSEWHEEL
     BOOL        _fLoading;          // ignore change notifications

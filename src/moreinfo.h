@@ -83,6 +83,7 @@ protected:
     void _EnableButton(HWND hwndButton, BOOL fEnable);
     void _Layout();
     int _GetCurrentTab();
+    void _SizePage();
     void _ShowCurrentTab();
     void _UpdateLog();
     const struct tagMODSOURCE *_GetSource();

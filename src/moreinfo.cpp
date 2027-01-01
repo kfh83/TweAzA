@@ -601,8 +601,23 @@ int CMoreInfo::_GetCurrentTab()
     return (int)tci.lParam;
 }
 
+// Only the page of the current tab.  It takes a while for some of them, and this happens all
+// the time while the frame is being sized.
+void CMoreInfo::_SizePage()
+{
+    RECT rc;
+    GetWindowRect(_hwndTabs, &rc);
+    MapWindowRect(HWND_DESKTOP, _hwnd, &rc);
+    TabCtrl_AdjustRect(_hwndTabs, FALSE, &rc);
+    InflateRect(&rc, -ScaleX(CXY_PAGEMARGIN), -ScaleX(CXY_PAGEMARGIN));
+    SetWindowRect(_rghwndPage[_GetCurrentTab()], &rc);
+}
+
 void CMoreInfo::_ShowCurrentTab()
 {
+    // n.b. the frame may have had another size when the user has seen it the last time
+    _SizePage();
+
     int iTab = _GetCurrentTab();
     for (int i = 0; i < TAB_MAX; i++)
     {
@@ -655,16 +670,7 @@ void CMoreInfo::_Layout()
     InflateRect(&rc, -cxyMargin, -cxyMargin);
     rc.top += ScaleX(CY_HEADER) + ScaleX(CY_FACTS) + cxyMargin;
     SetWindowRect(_hwndTabs, &rc);
-
-    TabCtrl_AdjustRect(_hwndTabs, FALSE, &rc);
-    InflateRect(&rc, -ScaleX(CXY_PAGEMARGIN), -ScaleX(CXY_PAGEMARGIN));
-    for (int i = 0; i < TAB_MAX; i++)
-    {
-        if (_rghwndPage[i])
-        {
-            SetWindowRect(_rghwndPage[i], &rc);
-        }
-    }
+    _SizePage();
 }
 
 void CMoreInfo::_UpdateFont()
