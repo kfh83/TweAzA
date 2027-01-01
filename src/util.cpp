@@ -19,6 +19,9 @@ static COLORREF s_clrStripe;
 // Part of the selection color in the stripes, in percent
 #define PERCENT_STRIPE      10
 
+// Between the check box of a row and its icon, in every list
+#define CX_CHECKBOXGAP      3
+
 #define PT_CODE             10      // size of g_hfontCode
 
 // Space in front of the text in a list, at 96 DPI
@@ -368,6 +371,78 @@ int ListView_FindParam(HWND hwndList, LPARAM lParam)
     return ListView_FindItem(hwndList, -1, &lvfi);
 }
 
+// What is behind the whole row.  n.b. CDIS_SELECTED is always set with LVS_SHOWSELALWAYS.
+static COLORREF _GetRowColor(HWND hwndList, int iItem)
+{
+    if (ListView_GetItemState(hwndList, iItem, LVIS_SELECTED))
+    {
+        return GetSysColor((GetFocus() == hwndList) ? COLOR_HIGHLIGHT : COLOR_BTNFACE);
+    }
+    return (iItem & 1) ? s_clrStripe : g_skin.GetColor(SKC_LIST);
+}
+
+static void _FillRow(HDC hdc, const RECT *prc, COLORREF clr)
+{
+    SetDCBrushColor(hdc, clr);
+    FillRect(hdc, prc, GetStockBrush(DC_BRUSH));
+}
+
+// On the right side of the rectangle
+static void _DrawRowImage(HDC hdc, HIMAGELIST himl, int iImage, UINT uStyle, const RECT *prc)
+{
+    int cx;
+    int cy;
+    if (himl && iImage >= 0 && ImageList_GetIconSize(himl, &cx, &cy))
+    {
+        ImageList_Draw(himl, iImage, hdc, prc->right - cx, prc->top + (prc->bottom - prc->top - cy) / 2,
+                       ILD_TRANSPARENT | uStyle);
+    }
+}
+
+// The list always draws the check box and the icon on its own color, no matter which one the
+// row has.  So this draws them again.
+static void _DrawRowImages(HWND hwndList, HDC hdc, int iItem)
+{
+    RECT rcItem;
+    RECT rcIcon;
+    LVITEM lvi = { 0 };
+    lvi.mask      = LVIF_IMAGE | LVIF_STATE;
+    lvi.stateMask = LVIS_STATEIMAGEMASK | LVIS_SELECTED;
+    lvi.iItem     = iItem;
+    if (!ListView_GetItem(hwndList, &lvi) ||
+        !ListView_GetItemRect(hwndList, iItem, &rcItem, LVIR_BOUNDS) ||
+        !ListView_GetItemRect(hwndList, iItem, &rcIcon, LVIR_ICON))
+    {
+        return;
+    }
+
+    // The column can end before the icon does.  n.b. it is always the one on the left.
+    int iSaved = SaveDC(hdc);
+    IntersectClipRect(hdc, rcItem.left, rcItem.top, rcItem.left + ListView_GetColumnWidth(hwndList, 0),
+                      rcItem.bottom);
+
+    RECT rc = { rcItem.left, rcItem.top, rcIcon.right, rcItem.bottom };
+    _FillRow(hdc, &rc, _GetRowColor(hwndList, iItem));
+
+    // The check box is in the middle of the icon, that isn't always the middle of the row
+    int cxIcon;
+    int cyIcon;
+    HIMAGELIST himl = ListView_GetImageList(hwndList, LVSIL_SMALL);
+    if (himl && ImageList_GetIconSize(himl, &cxIcon, &cyIcon))
+    {
+        rc.top += (rc.bottom - rc.top - cyIcon) / 2;
+        rc.bottom = rc.top + cyIcon;
+    }
+    BOOL fBlend = (lvi.state & LVIS_SELECTED) && GetFocus() == hwndList;
+    _DrawRowImage(hdc, himl, lvi.iImage, fBlend ? ILD_SELECTED : ILD_NORMAL, &rc);
+
+    // n.b. the first one is 1, and 0 is for no check box
+    rc.right = rcIcon.left - CX_CHECKBOXGAP;
+    _DrawRowImage(hdc, ListView_GetImageList(hwndList, LVSIL_STATE),
+                  (int)((lvi.state & LVIS_STATEIMAGEMASK) >> 12) - 1, ILD_NORMAL, &rc);
+    RestoreDC(hdc, iSaved);
+}
+
 LRESULT ListView_DrawBackground(LPNMLVCUSTOMDRAW plvcd)
 {
     HWND hwndList = plvcd->nmcd.hdr.hwndFrom;
@@ -383,26 +458,15 @@ LRESULT ListView_DrawBackground(LPNMLVCUSTOMDRAW plvcd)
             RECT rcClient;
             GetClientRect(hwndList, &rcClient);
             RECT rc = plvcd->nmcd.rc;
-            int xColumns = rc.right;
             rc.right = max(rc.right, rcClient.right);
 
+            // The list only draws the background from the text to the last column, for
+            // the stripes and for the selection.  This is for the check box and the
+            // icon, and for the empty space on the right.
+            _FillRow(hdc, &rc, _GetRowColor(hwndList, (int)plvcd->nmcd.dwItemSpec));
             if (plvcd->nmcd.dwItemSpec & 1)
             {
-                // The list only uses clrTextBk from the text to the last
-                // column.  This is for the check box and the icon, and for the
-                // empty space on the right.
-                SetDCBrushColor(hdc, s_clrStripe);
-                FillRect(hdc, &rc, GetStockBrush(DC_BRUSH));
                 plvcd->clrTextBk = s_clrStripe;
-            }
-
-            // The list draws the selection itself, but only up to the last
-            // column.  n.b. CDIS_SELECTED is always set with LVS_SHOWSELALWAYS.
-            if (ListView_GetItemState(hwndList, (int)plvcd->nmcd.dwItemSpec, LVIS_SELECTED))
-            {
-                rc.left = xColumns;
-                FillRect(hdc, &rc, GetSysColorBrush((GetFocus() == hwndList) ? COLOR_HIGHLIGHT
-                                                                             : COLOR_BTNFACE));
             }
 
             // The focus rectangle would end there as well, so draw our own
@@ -411,6 +475,7 @@ LRESULT ListView_DrawBackground(LPNMLVCUSTOMDRAW plvcd)
         return CDRF_NOTIFYPOSTPAINT;
 
     case CDDS_ITEMPOSTPAINT:
+        _DrawRowImages(hwndList, hdc, (int)plvcd->nmcd.dwItemSpec);
         if (GetFocus() == hwndList &&
             ListView_GetItemState(hwndList, (int)plvcd->nmcd.dwItemSpec, LVIS_FOCUSED) &&
             !(SendMessage(hwndList, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
