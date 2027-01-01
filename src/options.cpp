@@ -86,6 +86,7 @@ static const OPTIONCONTROL c_rgControls[] =
     { IDD_OPT_GENERAL,  IDC_OPT_LANGUAGE,       OT_LANGUAGE,    WHO_APP,    TEXT("Language"),                       OA_TELL },
     { IDD_OPT_GENERAL,  IDC_OPT_UPDATES,        OT_CHECKNOT,    WHO_APP,    TEXT("DisableUpdateCheck"),             OA_TELL,
                                                                             TEXT("WindhawkUpdateTask") },
+    { IDD_OPT_GENERAL,  IDC_OPT_APPUPDATES,     OT_USERCHECKNOT, 0,         SZ_OPTNOAPPUPDATES },
     { IDD_OPT_GENERAL,  IDC_OPT_DEVMODE,        OT_CHECKNOT,    WHO_APP,    TEXT("DevModeOptOut"),                  OA_NOTHING },
     { IDD_OPT_GENERAL,  IDC_OPT_TRAY,           OT_TRAY },
     { IDD_OPT_GENERAL,  IDC_OPT_ALERTS,         OT_USERCHECKNOT, 0,         SZ_OPTHIDEALERTS },

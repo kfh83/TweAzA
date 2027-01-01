@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include "resource.h"
+#include "version.h"
 
 #pragma code_page(65001)
 
@@ -175,6 +176,7 @@ BEGIN
     POPUP "&Help"
     BEGIN
         MENUITEM "&Discuss Windhawk",           IDM_HELP_DISCUSS
+        MENUITEM "&Check for New Version...",   IDM_HELP_UPDATE
         MENUITEM SEPARATOR
         MENUITEM "&About TweAzA",               IDM_HELP_ABOUT
     END
@@ -599,10 +601,25 @@ CAPTION "About TweAzA"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     ICON            "",IDC_ABOUTICON,7,7,21,20
-    LTEXT           "TweAzA Mod Manager - Version 0.9a",IDC_ABOUTTITLE,35,8,199,8
+    LTEXT           "TweAzA Mod Manager - Version %s",IDC_ABOUTTITLE,35,8,199,8
     LTEXT           "© Copyright kfh83 2026-2027",IDC_STATIC,35,19,199,8
     DEFPUSHBUTTON   "OK",IDOK,184,161,50,14
     PUSHBUTTON      "&License...",IDC_LICENSE,7,161,50,14
+END
+
+// For a new version of TweAzA.  CUpdateDialog only shows some of these at a time.
+IDD_UPDATE DIALOGEX 0, 0, 260, 88
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "TweAzA Update"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    ICON            IDI_MAINAPP,IDC_STATIC,7,7,21,20
+    LTEXT           "",IDC_UPDATETEXT,35,8,218,40,SS_NOPREFIX
+    CONTROL         "",IDC_UPDATEPROGRESS,"msctls_progress32",PBS_MARQUEE | NOT WS_VISIBLE,35,24,218,10
+    AUTOCHECKBOX    "&Do not ask about this version again",IDC_UPDATESKIP,35,50,218,10,NOT WS_VISIBLE
+    PUSHBUTTON      "&What's New",IDC_UPDATEPAGE,7,67,50,14,NOT WS_VISIBLE
+    PUSHBUTTON      "&Yes",IDOK,149,67,50,14,NOT WS_VISIBLE
+    DEFPUSHBUTTON   "Cancel",IDCANCEL,203,67,50,14
 END
 
 // Wide enough for the lines in the files, they have up to 78 characters
@@ -633,21 +650,23 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,238,10
     LTEXT           "Automatically check for and notify about new versions of Windhawk and installed mods.",
                     IDC_STATIC,18,44,227,16
+    CONTROL         "Check for new versions of &TweAzA",IDC_OPT_APPUPDATES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,64,238,10
     CONTROL         "&Developer mode",IDC_OPT_DEVMODE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,67,238,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,81,238,10
     LTEXT           "Show actions for developers, such as creating and modifying mods.",
-                    IDC_STATIC,18,79,227,16
+                    IDC_STATIC,18,93,227,8
     CONTROL         "Show an &icon for this program in the notification area",IDC_OPT_TRAY,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,102,238,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,108,238,10
     LTEXT           "The program will continue to run when you close the window. Double-click the icon to open it again, or right-click it to exit.",
-                    IDC_STATIC,18,114,227,16
+                    IDC_STATIC,18,120,227,16
     CONTROL         "Show &alerts for mod updates and finished installations",IDC_OPT_ALERTS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,137,238,10
-    LTEXT           "&Editor for mods:",IDC_STATIC,7,159,60,8
-    EDITTEXT        IDC_OPT_EDITOR,70,157,121,14,ES_AUTOHSCROLL
-    PUSHBUTTON      "&Browse...",IDC_OPT_BROWSEEDITOR,195,157,50,14
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,143,238,10
+    LTEXT           "&Editor for mods:",IDC_STATIC,7,165,60,8
+    EDITTEXT        IDC_OPT_EDITOR,70,163,121,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&Browse...",IDC_OPT_BROWSEEDITOR,195,163,50,14
     LTEXT           "The program used to create and edit mods. If no program is specified, Notepad will be used.",
-                    IDC_STATIC,18,175,227,16
+                    IDC_STATIC,18,181,227,16
 END
 
 IDD_OPT_LOOK DIALOGEX 0, 0, 252, 218
@@ -844,6 +863,20 @@ BEGIN
     IDS_INSTALLWINDHAWK     "Windhawk is not installed. TweAzA needs Windhawk to run your mods.\r\n\r\nWould you like to install it now? TweAzA will be closed."
     IDS_GETWINDHAWK         "Windhawk is not installed. TweAzA needs Windhawk to run your mods.\r\n\r\nWould you like to go to the Windhawk web site?"
     IDS_NEWWINDHAWK         "You have Windhawk %s. This version of TweAzA was made for Windhawk 2.0 and older, and may not work correctly with newer versions."     // Localize: %s is a version number
+
+    // Localize: %s is always a version number of TweAzA, except for the last one
+    IDS_UPDATE_CHECKING     "Checking for a new version of TweAzA..."
+    IDS_UPDATE_LATEST       "You have the latest version of TweAzA (%s)."
+    IDS_UPDATE_INSTALL      "TweAzA %s is available. You have version %s.\r\n\r\nWould you like to install it now? TweAzA will be closed."
+    IDS_UPDATE_GET          "TweAzA %s is available. You have version %s.\r\n\r\nWould you like to go to the TweAzA web site to download it?"
+    IDS_UPDATE_DOWNLOADING  "Downloading TweAzA %s..."
+    IDS_UPDATE_NOTCHECKED   "TweAzA could not check for a new version. Please check your Internet connection and try again."
+    IDS_UPDATE_NOTDOWNLOADED "The new version could not be downloaded. Please check your Internet connection and try again."
+    IDS_UPDATE_DAMAGED      "The new version could not be installed because the downloaded file is damaged. Please try again later."
+    IDS_UPDATE_NOTINSTALLED "The new version could not be installed.\r\n\r\n%s"      // Localize: %s is a message from Windows
+    IDS_UPDATE_CANCEL       "Cancel"
+    IDS_UPDATE_NO           "&No"
+    IDS_UPDATE_CLOSE        "Close"
 
     IDS_NOTANUMBER          "%s must be a whole number."      // Localize: %s is the name of a setting
     IDS_SAVEDENIED          "The change could not be saved. You must be an administrator to change Windhawk.\r\n\r\nPlease close TweAzA, right-click the program and choose Run as administrator."
@@ -1140,6 +1173,7 @@ BEGIN
     IDM_SEARCH_STOP         "Stop the search"
 
     IDM_HELP_DISCUSS        "Discuss Windhawk with other users"
+    IDM_HELP_UPDATE         "Check for a new version of TweAzA"
     IDM_HELP_ABOUT          "Display program information, version number and copyright"
 END
 
@@ -1149,8 +1183,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     0,9,0,0
-PRODUCTVERSION  0,9,0,0
+FILEVERSION     VERSION_NUMBERS
+PRODUCTVERSION  VERSION_NUMBERS
 FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
@@ -1161,11 +1195,11 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription",    "TweAzA Mod Manager"
-            VALUE "FileVersion",        "0.9a"
+            VALUE "FileVersion",        VERSION_TEXT
             VALUE "InternalName",       "TweAzA"
             VALUE "OriginalFilename",   "TWEAZA.EXE"
             VALUE "ProductName",        "TweAzA"
-            VALUE "ProductVersion",     "0.9a"
+            VALUE "ProductVersion",     VERSION_TEXT
         END
     END
     BLOCK "VarFileInfo"

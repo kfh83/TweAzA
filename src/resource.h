@@ -110,6 +110,7 @@
 #define IDD_VERSIONS                38
 #define IDD_LICENSE                 39
 #define IDD_PACKREVIEW              40
+#define IDD_UPDATE                  41
 
 //---------------------------------------------------------------------------
 // Strings
@@ -381,6 +382,19 @@
 #define IDS_GETWINDHAWK             391
 #define IDS_NEWWINDHAWK             392
 
+#define IDS_UPDATE_CHECKING         400
+#define IDS_UPDATE_LATEST           401
+#define IDS_UPDATE_INSTALL          402
+#define IDS_UPDATE_GET              403
+#define IDS_UPDATE_DOWNLOADING      404
+#define IDS_UPDATE_NOTCHECKED       405
+#define IDS_UPDATE_NOTDOWNLOADED    406
+#define IDS_UPDATE_DAMAGED          407
+#define IDS_UPDATE_NOTINSTALLED     408
+#define IDS_UPDATE_CANCEL           409
+#define IDS_UPDATE_NO               410
+#define IDS_UPDATE_CLOSE            411
+
 #define IDS_NEWS_MODS               340
 #define IDS_NEWS_APP                341
 #define IDS_NEWS_FAILED             342
@@ -494,6 +508,11 @@
 #define IDC_OPT_MENU                442
 #define IDC_OPT_ARTPREVIEW          443
 #define IDC_OPT_SKINLICENSE         444
+#define IDC_OPT_APPUPDATES          445
+#define IDC_UPDATETEXT              446
+#define IDC_UPDATEPROGRESS          447
+#define IDC_UPDATESKIP              448
+#define IDC_UPDATEPAGE              449
 
 //---------------------------------------------------------------------------
 // Commands
@@ -559,6 +578,7 @@
 
 #define IDM_HELP_DISCUSS            1061
 #define IDM_HELP_ABOUT              1062
+#define IDM_HELP_UPDATE             1063
 
 #define IDM_PACK_NEW                1070
 #define IDM_PACK_EDIT               1071

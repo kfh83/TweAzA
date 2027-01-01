@@ -8,6 +8,7 @@
 #include "installer.h"
 #include "menubar.h"
 #include "tray.h"
+#include "update.h"
 #include "views.h"
 
 // Also for the second instance, which looks for the window of the first one
@@ -111,6 +112,10 @@ protected:
     void _OpenNextFile();
     void _CheckWindhawk();
     void _OfferWindhawk();
+    void _CheckAppUpdate();
+    void _OnAppUpdate(DOWNLOAD *pdl);
+    void _OfferAppUpdate();
+    void _ShowAppUpdate(const APPUPDATE *pau);
     void _ShowOptions();
     void _ApplyOptions();
     void _ApplyViewOptions();
@@ -196,6 +201,9 @@ protected:
     LPTSTR          _pszOpenFile;           // from OpenFile, NULL if there is none
     HWND            _hwndFocus;             // to restore on activation
     BOOL            _fWatching;             // FM_MODSCHANGED is going to come
+    UINT            _idAppUpdate;           // from Update_Check, or 0
+    BOOL            _fOfferUpdate;          // as soon as nobody is busy with something else
+    APPUPDATE       _au;                    // ditto, the new version
 
     CTrayIcon       _tray;
     CAlert          _alert;

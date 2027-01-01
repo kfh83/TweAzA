@@ -1,9 +1,10 @@
 #include "precomp.h"
 #include "download.h"
+#include "version.h"
 #include <winhttp.h>
 
 // NO Localize
-const WCHAR c_wzUserAgent[] = L"TweAzA/0.9a";
+const WCHAR c_wzUserAgent[] = L"TweAzA/" VERSION_TEXT;
 
 // NO Localize: any small file will do for Download_Ping
 const WCHAR c_wzPingPath[] = L"/robots.txt";

@@ -36,14 +36,13 @@ static const TCHAR c_szDiscussUrl[] = TEXT("https://windhawk.net/links");
 #define FM_CONNECTION       (WM_APP + 18)   // from Download_SetNotify
 #define FM_OPENFILE         (WM_APP + 20)   // posted, there is something in _pszOpenFile
 #define FM_CHECKWINDHAWK    (WM_APP + 21)   // posted, once at the start
+#define FM_APPUPDATE        (WM_APP + 22)   // from Update_Check
+#define FM_OFFERUPDATE      (WM_APP + 23)   // posted, this may be a good time for it
 
 // NO Localize
 static const TCHAR c_szWindhawkUrl[] = TEXT("https://windhawk.net/");
 
-// NO Localize: our setup program leaves its own path here, only an administrator can do that.
-// Never look for it in our own folder, somebody may have copied us to one with other files.
-#define SZ_SETUPKEY         TEXT("SOFTWARE\\TweAzA")
-#define SZ_SETUPVALUE       TEXT("Setup")
+// NO Localize: for our setup program
 #define SZ_SETUPARGUMENTS   TEXT("/WINDHAWK")
 
 // Restarting Windhawk takes a while
@@ -63,6 +62,11 @@ static const TCHAR c_szWindhawkUrl[] = TEXT("https://windhawk.net/");
 #define IDT_PING            4
 #define PING_DELAY          60000   // ms
 #define PING_RETRYDELAY     15000
+
+// For a new version of TweAzA.  The first time is right at the start, but with the icon in
+// the notification area we can be running for weeks.
+#define IDT_APPUPDATE       5
+#define APPUPDATE_DELAY     (24 * 60 * 60 * 1000)   // ms
 
 const TCHAR c_szFrameClass[] = TEXT("TweAzAFrame");
 
@@ -203,8 +207,9 @@ CFrame::CFrame() : _hwndRebar(NULL), _hwndPlaces(NULL), _hwndTools(NULL),
                    _iEngine(WHS_NOTINSTALLED), _fFramed(FALSE), _fRegion(FALSE), _fActive(FALSE),
                    _iHotButton(-1), _iPressedButton(-1), _cxTitle(0), _fHideMenu(FALSE),
                    _fMenuActive(FALSE), _pszOpenFile(NULL), _hwndFocus(NULL), _fWatching(FALSE),
-                   _iView(-1)
+                   _idAppUpdate(0), _fOfferUpdate(FALSE), _iView(-1)
 {
+    ZeroMemory(&_au, sizeof(_au));
     _szHelp[0] = TEXT('\0');
     ZeroMemory(_rgszPart, sizeof(_rgszPart));
     ZeroMemory(_rgidIcon, sizeof(_rgidIcon));
@@ -291,15 +296,7 @@ void CFrame::_CheckWindhawk()
 void CFrame::_OfferWindhawk()
 {
     TCHAR szSetup[MAX_PATH];
-    BOOL fSetup = FALSE;
-    HKEY hkey;
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, SZ_SETUPKEY, 0, KEY_READ | KEY_WOW64_64KEY, &hkey) == ERROR_SUCCESS)
-    {
-        DWORD cb = sizeof(szSetup);
-        fSetup = RegGetValue(hkey, NULL, SZ_SETUPVALUE, RRF_RT_REG_SZ, NULL, szSetup, &cb) == ERROR_SUCCESS &&
-                 !PathIsRelative(szSetup) && PathFileExists(szSetup);
-        RegCloseKey(hkey);
-    }
+    BOOL fSetup = Update_GetSetupPath(szSetup);
 
     TCHAR szText[256];
     LoadString(g_hinst, fSetup ? IDS_INSTALLWINDHAWK : IDS_GETWINDHAWK, szText, ARRAYSIZE(szText));
@@ -314,6 +311,48 @@ void CFrame::_OfferWindhawk()
     else if ((INT_PTR)ShellExecute(_hwnd, NULL, szSetup, SZ_SETUPARGUMENTS, NULL, SW_SHOWNORMAL) > 32)
     {
         // It starts us again when it is done
+        _OnCommand(IDM_FILE_EXIT);
+    }
+}
+
+// By ourselves, so nobody gets to know if it doesn't work.  The next one is a day later.
+void CFrame::_CheckAppUpdate()
+{
+    SetTimer(_hwnd, IDT_APPUPDATE, APPUPDATE_DELAY, NULL);
+    if (!_idAppUpdate && !UserOption_Read(SZ_OPTNOAPPUPDATES, FALSE))
+    {
+        _idAppUpdate = Update_Check(_hwnd, FM_APPUPDATE);
+    }
+}
+
+void CFrame::_OnAppUpdate(DOWNLOAD *pdl)
+{
+    if (pdl->id == _idAppUpdate)
+    {
+        _idAppUpdate = 0;
+        _fOfferUpdate = (Update_Read(pdl, &_au) == AU_AVAILABLE && !Update_IsSkipped(&_au));
+        _OfferAppUpdate();
+    }
+    Download_Free(pdl);
+}
+
+// n.b. the message comes again when something of this changes
+void CFrame::_OfferAppUpdate()
+{
+    if (_fOfferUpdate && !_IsBusy() && IsWindowVisible(_hwnd) && !IsIconic(_hwnd) &&
+        g_queue.GetStartedCount() == 0)
+    {
+        APPUPDATE au = _au;
+        _ShowAppUpdate(&au);
+    }
+}
+
+// pau is NULL if the user wants to know whether there is one
+void CFrame::_ShowAppUpdate(const APPUPDATE *pau)
+{
+    _fOfferUpdate = FALSE;
+    if (Update_Show(_hwnd, pau))
+    {
         _OnCommand(IDM_FILE_EXIT);
     }
 }
@@ -1127,6 +1166,7 @@ void CFrame::_ShowFrame()
 
     // There may be a dialog in front of it
     SetForegroundWindow(GetLastActivePopup(_hwnd));
+    PostMessage(_hwnd, FM_OFFERUPDATE, 0, 0);
 }
 
 void CFrame::_ShowUpdates()
@@ -1235,6 +1275,7 @@ BOOL CFrame::_OnCreate()
     {
         PostMessage(_hwnd, WM_COMMAND, IDM_TOOLS_CHECKUPDATES, 0);
     }
+    _CheckAppUpdate();
     return TRUE;
 }
 
@@ -1632,6 +1673,10 @@ void CFrame::_OnCommand(UINT idCmd)
         ShellExecute(_hwnd, NULL, c_szDiscussUrl, NULL, NULL, SW_SHOWNORMAL);
         break;
 
+    case IDM_HELP_UPDATE:
+        _ShowAppUpdate(NULL);
+        break;
+
     case IDM_HELP_ABOUT:
         About_Show(_hwnd);
         break;
@@ -1964,11 +2009,23 @@ LRESULT CFrame::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         _CheckWindhawk();
         return 0;
 
+    case FM_APPUPDATE:
+        _OnAppUpdate((DOWNLOAD *)lParam);
+        return 0;
+
+    case FM_OFFERUPDATE:
+        _OfferAppUpdate();
+        return 0;
+
     case WM_ENABLE:
     case WM_EXITMENULOOP:
         if (_pszOpenFile)
         {
             PostMessage(hwnd, FM_OPENFILE, 0, 0);
+        }
+        if (_fOfferUpdate)
+        {
+            PostMessage(hwnd, FM_OFFERUPDATE, 0, 0);
         }
         break;
 
@@ -1985,6 +2042,10 @@ LRESULT CFrame::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         else if (wParam == IDT_PING)
         {
             _Ping();
+        }
+        else if (wParam == IDT_APPUPDATE)
+        {
+            _CheckAppUpdate();
         }
         else if (wParam == IDT_MODS && !_IsBusy())
         {
@@ -2056,9 +2117,16 @@ LRESULT CFrame::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             _hwndFocus = GetFocus();
             _menubar.OnDeactivate();
         }
-        else if (_fPingDue)
+        else
         {
-            _Ping();
+            if (_fPingDue)
+            {
+                _Ping();
+            }
+            if (_fOfferUpdate)
+            {
+                PostMessage(hwnd, FM_OFFERUPDATE, 0, 0);
+            }
         }
         break;
 
@@ -2168,6 +2236,7 @@ LRESULT CFrame::v_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     case FM_QUEUEDONE:
         _OnQueueDone((int)wParam, (int)lParam);
+        PostMessage(hwnd, FM_OFFERUPDATE, 0, 0);
         return 0;
 
     case FM_ALERTCLICKED:

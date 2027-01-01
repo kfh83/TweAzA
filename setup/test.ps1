@@ -62,6 +62,21 @@ Invoke-Silent $setup "/S"
 Test-That "the service is running again" ((Get-Service Windhawk).Status -eq "Running")
 Test-That "the option is still the same" ((Get-ItemProperty "HKLM:\SOFTWARE\Windhawk\Settings").HideTrayIcon -eq 0)
 
+Write-Host "Updating"
+$shortcut = "$env:PUBLIC\Desktop\TweAzA Mod Manager.lnk"
+Test-That "the shortcut was on the desktop" (Test-Path $shortcut)
+Remove-Item $shortcut
+Remove-Item "$folder\Skins" -Recurse
+Remove-Item "$folder\License.txt"
+$id = (Get-CimInstance Win32_Service -Filter "Name='Windhawk'").ProcessId
+$update = Get-Content (Join-Path $PSScriptRoot "out\update.json") -Raw | ConvertFrom-Json
+Test-That "update.json is about this setup" ((Get-FileHash $setup -Algorithm SHA256).Hash -eq $update.sha256)
+Invoke-Silent "$folder\Setup.exe" "/UPDATE /S"
+Test-That "the files are new" (Test-Path "$folder\License.txt")
+Test-That "the shortcut doesn't come back" (-not (Test-Path $shortcut))
+Test-That "the skin doesn't come back" (-not (Test-Path "$folder\Skins"))
+Test-That "Windhawk was running all the time" ((Get-CimInstance Win32_Service -Filter "Name='Windhawk'").ProcessId -eq $id)
+
 Write-Host "Uninstalling"
 Invoke-Silent "$folder\Uninstall.exe" "/S _?=$folder"
 Test-That "the service is gone" (-not (Get-Service Windhawk -ErrorAction SilentlyContinue))

@@ -5,6 +5,7 @@
 #include "resource.h"
 #include "skin.h"
 #include "util.h"
+#include "version.h"
 #include "water.h"
 
 // Where the picture goes, in dialog units
@@ -29,6 +30,12 @@ protected:
 
 void CAboutDialog::_OnInitDialog()
 {
+    TCHAR szFormat[80];
+    TCHAR szTitle[120];
+    GetDlgItemText(_hwnd, IDC_ABOUTTITLE, szFormat, ARRAYSIZE(szFormat));
+    wnsprintf(szTitle, ARRAYSIZE(szTitle), szFormat, TEXT(VERSION_TEXT));
+    SetDlgItemText(_hwnd, IDC_ABOUTTITLE, szTitle);
+
     LOGFONT lf;
     if (GetObject(GetWindowFont(_hwnd), sizeof(lf), &lf))
     {

@@ -1,5 +1,6 @@
 <#
-    Builds setup\out\TweAzA_Setup.exe.
+    Builds setup\out\TweAzA_Setup.exe, and the update.json that goes into a release with it.
+    The running copies of TweAzA look for that one, see src\update.cpp.
 
     Everything that isn't ours is downloaded to setup\cache, and is only used if its
     SHA-256 is the one below.  Windhawk's own setup program is never started, it is only
@@ -128,9 +129,13 @@ if (-not $SkipApp)
 Invoke-Tool $msbuild @("$PSScriptRoot\plugin\twsetup.vcxproj", "-nologo", "-v:minimal", "-p:Configuration=Release", "-p:Platform=Win32")
 
 # The version is the one of TweAzA
-$rc = Get-Content "$root\src\TweAzA.rc" -Raw -Encoding UTF8
-$version = [regex]::Match($rc, 'VALUE "ProductVersion",\s*"([^"]+)"').Groups[1].Value
-$numbers = [regex]::Match($rc, 'FILEVERSION\s+([\d,]+)').Groups[1].Value.Replace(",", ".")
+$header = Get-Content "$root\src\version.h" -Raw -Encoding UTF8
+$version = [regex]::Match($header, '#define VERSION_TEXT\s+"([\w.-]+)"').Groups[1].Value
+$numbers = [regex]::Match($header, '#define VERSION_NUMBERS\s+(\d+,\d+,\d+,\d+)\s').Groups[1].Value.Replace(",", ".")
+if (-not $version -or -not $numbers)
+{
+    throw "There is something wrong with the version in src\version.h"
+}
 
 # Both licenses on one page, the whole one of Windhawk gets installed with it
 $text = (Get-Content "$root\LICENSE" -Raw -Encoding UTF8).Trim() + @"
@@ -163,4 +168,21 @@ if ($Test)
     $arguments += "-DTEST"
 }
 Invoke-Tool "$nsis\makensis.exe" ($arguments + "$PSScriptRoot\setup.nsi")
-Get-Item "$out\$name" | Select-Object FullName, Length
+
+# TweAzA doesn't download anything larger, see CCH_MAXFILE in src\download.cpp
+$setup = Get-Item "$out\$name"
+if ($setup.Length -gt 32MB)
+{
+    throw "The setup program is too large for updates"
+}
+if (-not $Test)
+{
+    $update = [ordered]@{
+        version = $version
+        numbers = $numbers
+        size    = $setup.Length
+        sha256  = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+    }
+    [IO.File]::WriteAllText("$out\update.json", ($update | ConvertTo-Json))
+}
+$setup | Select-Object FullName, Length

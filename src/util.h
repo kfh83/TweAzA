@@ -22,6 +22,8 @@
 #define SZ_OPTWINDOW        TEXT("Window")          // see CFrame::_SavePlacement
 #define SZ_OPTPACKAUTHOR    TEXT("PackAuthor")      // of the last modpack that the user has made
 #define SZ_OPTNEWWINDHAWK   TEXT("NewWindhawk")     // version that the user knows is too new
+#define SZ_OPTNOAPPUPDATES  TEXT("NoAppUpdates")    // don't look for a new TweAzA
+#define SZ_OPTSKIPUPDATE    TEXT("SkipUpdate")      // version of TweAzA that the user doesn't want
 
 // For CreateReportView.  The text is explained in columns.cpp.
 #define SZ_OPTMODCOLUMNS    TEXT("ModColumns")
@@ -233,6 +235,9 @@ void ShowMessage(HWND hwnd, UINT idsFormat, LPCTSTR pszName);
 
 // Here the %s is for what the system says about the error
 void ShowError(HWND hwnd, UINT idsFormat, LONG lError);
+
+// The text that the system has for an error code
+void FormatError(LONG lError, LPTSTR pszText, int cchText);
 
 // For the errors from Windhawk_Xxx
 void ShowSaveError(HWND hwnd, LONG lError);

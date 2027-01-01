@@ -864,14 +864,19 @@ void ShowMessage(HWND hwnd, UINT idsFormat, LPCTSTR pszName)
     ShowMessageText(hwnd, szText, MB_OK);
 }
 
+void FormatError(LONG lError, LPTSTR pszText, int cchText)
+{
+    if (!FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
+                       lError, 0, pszText, cchText, NULL))
+    {
+        wnsprintf(pszText, cchText, TEXT("%d"), lError);
+    }
+}
+
 void ShowError(HWND hwnd, UINT idsFormat, LONG lError)
 {
     TCHAR szError[256];
-    if (!FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
-                       lError, 0, szError, ARRAYSIZE(szError), NULL))
-    {
-        wnsprintf(szError, ARRAYSIZE(szError), TEXT("%d"), lError);
-    }
+    FormatError(lError, szError, ARRAYSIZE(szError));
     ShowMessage(hwnd, idsFormat, szError);
 }
 

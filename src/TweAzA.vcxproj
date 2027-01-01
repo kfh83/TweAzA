@@ -62,7 +62,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>comctl32.lib;shlwapi.lib;uxtheme.lib;version.lib;winhttp.lib;xmllite.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>bcrypt.lib;comctl32.lib;shlwapi.lib;uxtheme.lib;version.lib;winhttp.lib;xmllite.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -141,6 +141,7 @@
     <ClCompile Include="splitvw.cpp" />
     <ClCompile Include="toolprev.cpp" />
     <ClCompile Include="tray.cpp" />
+    <ClCompile Include="update.cpp" />
     <ClCompile Include="util.cpp" />
     <ClCompile Include="versdlg.cpp" />
     <ClCompile Include="water.cpp" />
@@ -194,9 +195,11 @@
     <ClInclude Include="splitvw.h" />
     <ClInclude Include="toolprev.h" />
     <ClInclude Include="tray.h" />
+    <ClInclude Include="update.h" />
     <ClInclude Include="util.h" />
     <ClInclude Include="views.h" />
     <ClInclude Include="versdlg.h" />
+    <ClInclude Include="version.h" />
     <ClInclude Include="water.h" />
     <ClInclude Include="windhawk.h" />
     <ClInclude Include="yaml.h" />

@@ -13,6 +13,8 @@
 ;   /S              no questions, installs everything
 ;   /D=C:\Folder    where to, has to be the last one
 ;   /WINDHAWK       from TweAzA, if Windhawk is missing.  Goes right to installing.
+;   /UPDATE         from TweAzA, for a new version.  The same, but only replaces what is there
+;                   already.  Windhawk keeps running if it is still the same version.
 ;
 ;---------------------------------------------------------------------------
 Unicode true
@@ -104,6 +106,7 @@ UninstPage components
 UninstPage instfiles
 
 Var WindhawkOnly        ; 1 for /WINDHAWK
+Var Update              ; 1 for /UPDATE
 Var HasWindhawk         ; 1 if there is one that isn't ours
 Var Error
 
@@ -145,8 +148,11 @@ FunctionEnd
             FindWindow $1 "${APPWINDOW}"
             ${If} $1 <> 0
             ${AndIf} $0 = 0
-                MessageBox MB_OKCANCEL|MB_ICONINFORMATION "${APPNAME} has to be closed before Setup can continue. Click OK to close it now." /SD IDOK IDOK +2
-                Abort
+                ; For an update the user knows that already
+                ${If} $Update <> 1
+                    MessageBox MB_OKCANCEL|MB_ICONINFORMATION "${APPNAME} has to be closed before Setup can continue. Click OK to close it now." /SD IDOK IDOK +2
+                    Abort
+                ${EndIf}
                 SendMessage $1 ${WM_COMMAND} ${IDM_FILE_EXIT} 0 /TIMEOUT=5000
             ${EndIf}
 
@@ -185,6 +191,7 @@ FunctionEnd
 
 Function SkipPage
     ${If} $WindhawkOnly = 1
+    ${OrIf} $Update = 1
         Abort
     ${EndIf}
 FunctionEnd
@@ -206,14 +213,18 @@ Section "${APPNAME} (required)" SEC_APP
     File /oname=License.txt "${ROOT}\LICENSE"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    ; TweAzA starts this if Windhawk is missing later on.  Only we can write there.
+    ; TweAzA starts this if Windhawk is missing later on, and replaces it for an update.  Only
+    ; we can write there.
     ${If} $EXEPATH != "$INSTDIR\Setup.exe"
         CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Setup.exe"
     ${EndIf}
     WriteRegStr HKLM "${APPKEY}" "InstallDir" "$INSTDIR"
     WriteRegStr HKLM "${APPKEY}" "Setup" "$INSTDIR\Setup.exe"
 
-    CreateShortcut "$SMPROGRAMS\${LONGNAME}.lnk" "$INSTDIR\TweAzA.exe"
+    ; The user may have moved or deleted it since the last time
+    ${If} $Update <> 1
+        CreateShortcut "$SMPROGRAMS\${LONGNAME}.lnk" "$INSTDIR\TweAzA.exe"
+    ${EndIf}
 
     WriteRegStr HKLM "${UNINSTALLKEY}" "DisplayName" "${LONGNAME}"
     WriteRegStr HKLM "${UNINSTALLKEY}" "DisplayVersion" "${VERSION}"
@@ -302,6 +313,7 @@ Section "Windhawk ${WH_VERSION}" SEC_WINDHAWK
 
     TwSetup::AddService "${WH_SERVICE}" "${WH_SERVICE}" "${WH_PROGRAM}" "-service" "${SD_SERVICE}"
     Call Check
+    WriteRegStr HKLM "${APPKEY}" "WindhawkVersion" "${WH_VERSION}"
 SectionEnd
 
 Section "Compiler for local mods" SEC_COMPILER
@@ -395,6 +407,34 @@ SectionEnd
 ;---------------------------------------------------------------------------
 ; Callbacks
 ;---------------------------------------------------------------------------
+
+; Takes out everything that isn't there, or that is the same as before
+Function SelectForUpdate
+    !insertmacro UnselectSection ${SEC_DESKTOP}
+    !insertmacro UnselectSection ${SEC_FILETYPE}
+    ${IfNot} ${FileExists} "$INSTDIR\Skins\Ares\skin.ini"
+        !insertmacro UnselectSection ${SEC_ARES}
+    ${EndIf}
+
+    ; Replacing Windhawk unloads all of the mods for a moment
+    ReadRegDWORD $0 HKLM "${APPKEY}" "Windhawk"
+    ReadRegStr $1 HKLM "${APPKEY}" "WindhawkVersion"
+    ${If} $0 <> 1
+    ${OrIf} $1 == "${WH_VERSION}"
+        !insertmacro UnselectSection ${SEC_WINDHAWK}
+    ${EndIf}
+
+    ; n.b. some of its files come with Windhawk
+    ReadRegStr $1 HKLM "${APPKEY}" "Compiler"
+    ${If} $0 <> 1
+    ${OrIf} $1 == ""
+        !insertmacro UnselectSection ${SEC_COMPILER}
+    ${ElseIf} $1 == "${COMPILER_HASH}"
+    ${AndIfNot} ${SectionIsSelected} ${SEC_WINDHAWK}
+        !insertmacro UnselectSection ${SEC_COMPILER}
+    ${EndIf}
+FunctionEnd
+
 Function .onInit
     !insertmacro _INIT ""
     ${IfNot} ${AtLeastWin7}
@@ -424,6 +464,15 @@ Function .onInit
         !insertmacro UnselectSection ${SEC_ARES}
         !insertmacro UnselectSection ${SEC_DESKTOP}
         !insertmacro UnselectSection ${SEC_FILETYPE}
+    ${EndIf}
+
+    StrCpy $Update 0
+    ClearErrors
+    ${GetOptions} $0 "/UPDATE" $1
+    ${IfNot} ${Errors}
+        StrCpy $Update 1
+        SetAutoClose true
+        Call SelectForUpdate
     ${EndIf}
 
     ; Ours can be in another folder than the one of this setup, that is not ours then
@@ -459,6 +508,7 @@ FunctionEnd
 Function .onInstSuccess
     ${IfNot} ${Silent}
         ${If} $WindhawkOnly = 0
+        ${AndIf} $Update = 0
             MessageBox MB_YESNO|MB_ICONINFORMATION "${APPNAME} was installed successfully. Would you like to start it now?" IDYES lStart
             Return
         ${EndIf}

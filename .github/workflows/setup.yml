@@ -1,5 +1,15 @@
 # Builds the setup program, and installs it for real.  The computers that this runs on are
 # thrown away afterwards, see the warning in setup/test.ps1.
+#
+# To release a new version:
+#
+#   1. Change both lines in src/version.h, and commit that
+#   2. git tag v0.9b          the same as VERSION_TEXT, with a v in front of it
+#   3. git push origin main v0.9b
+#   4. Wait for this to finish.  There is a draft on the Releases page then, write what is
+#      new and publish it.
+#
+# Every TweAzA finds it as soon as it is published, unless it is marked as a prerelease.
 name: Setup
 
 on:
@@ -39,4 +49,30 @@ jobs:
         if: matrix.os == 'windows-2022'
         with:
           name: TweAzA_Setup
-          path: setup/out/TweAzA_Setup.exe
+          path: |
+            setup/out/TweAzA_Setup.exe
+            setup/out/update.json
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TweAzA_Setup
+
+      # TweAzA makes the address of the setup program from the version
+      - name: Compare the tag with the version
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version update.json)"
+
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" TweAzA_Setup.exe update.json
+          --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
+          --title "TweAzA $(jq -r .version update.json)"

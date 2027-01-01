@@ -70,6 +70,7 @@
     <ClCompile Include="splitvw.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="util.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="packrev.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="update.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="versdlg.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -79,6 +80,8 @@
     <ClInclude Include="advanced.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="packrev.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="versdlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="update.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="version.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="water.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="catalog.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="columns.h"><Filter>Header Files</Filter></ClInclude>
